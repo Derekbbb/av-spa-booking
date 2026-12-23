@@ -329,14 +329,18 @@ function showPage(pageName) {
 
 // ===== PEOPLE SELECTION =====
 function initializePeopleSelectors() {
+    console.log('🔧 initializePeopleSelectors() called');
     const people1Btn = document.getElementById('people-1-btn');
     const people2Btn = document.getElementById('people-2-btn');
     const currentPersonSelect = document.getElementById('current-person-select');
     const person1NameInput = document.getElementById('person1-name');
     const person2NameInput = document.getElementById('person2-name');
     
+    console.log('people1Btn:', people1Btn, 'people2Btn:', people2Btn);
+    
     if (people1Btn) {
         people1Btn.addEventListener('click', () => {
+            console.log('👤 1 Person button clicked');
             system.numberOfPeople = 1;
             system.person1Treatments = [];
             system.person2Treatments = [];
@@ -356,6 +360,7 @@ function initializePeopleSelectors() {
     
     if (people2Btn) {
         people2Btn.addEventListener('click', () => {
+            console.log('👥 2 People button clicked');
             system.numberOfPeople = 2;
             system.person1Treatments = [];
             system.person2Treatments = [];
@@ -1196,9 +1201,13 @@ function nextDay() {
 
 // Initialize
 window.addEventListener('load', () => {
+    console.log('⏱️  Window load event fired');
     initializeDefaultTreatments();
+    console.log('✅ Initializing people selectors...');
     initializePeopleSelectors();
+    console.log('✅ Initializing booking form...');
     initializeBookingForm();
+    console.log('✅ All event listeners initialized');
     loadTreatments();
     loadBookings();
     loadAdminTreatments();
