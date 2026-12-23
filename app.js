@@ -1,3 +1,4 @@
+// ===== VERSION: DEBUG-003 =====
 // ===== DEFAULT TREATMENTS DATA =====
 // Last updated: 2026-12-23 07:21 - Event listener fixes deployed
 const DEFAULT_TREATMENTS = [
@@ -338,55 +339,26 @@ function initializePeopleSelectors() {
     
     console.log('people1Btn:', people1Btn, 'people2Btn:', people2Btn);
     
+    if (!people1Btn || !people2Btn) {
+        console.error('❌ FATAL: Button elements not found in DOM!');
+        console.log('  - people1Btn exists:', !!people1Btn);
+        console.log('  - people2Btn exists:', !!people2Btn);
+        // Try again after a delay
+        setTimeout(() => {
+            console.log('Retrying after 500ms...');
+            initializePeopleSelectors();
+        }, 500);
+        return;
+    }
+    
     if (people1Btn) {
-        people1Btn.addEventListener('click', () => {
-            console.log('👤 1 Person button clicked');
-            system.numberOfPeople = 1;
-            system.person1Treatments = [];
-            system.person2Treatments = [];
-            system.currentPersonSelecting = 'person1';
-            
-            document.getElementById('people-1-btn').classList.add('active');
-            document.getElementById('people-2-btn').classList.remove('active');
-            document.getElementById('names-container').style.display = 'none';
-            document.getElementById('person-selector').style.display = 'none';
-            document.getElementById('customer-name').style.display = 'block';
-            
-            system.selectedTreatments = [];
-            loadTreatments();
-            updateTreatmentSummary();
-        });
+        people1Btn.setAttribute('data-listener-attached', 'yes');
+        people1Btn.addEventListener('click', handlePerson1Click);
     }
     
     if (people2Btn) {
-        people2Btn.addEventListener('click', () => {
-            console.log('👥 2 People button clicked');
-            const namesContainer = document.getElementById('names-container');
-            console.log('namesContainer element:', namesContainer);
-            console.log('Current display before change:', namesContainer ? namesContainer.style.display : 'element not found');
-            
-            system.numberOfPeople = 2;
-            system.person1Treatments = [];
-            system.person2Treatments = [];
-            system.currentPersonSelecting = 'person1';
-            
-            document.getElementById('people-1-btn').classList.remove('active');
-            document.getElementById('people-2-btn').classList.add('active');
-            
-            if (namesContainer) {
-                namesContainer.style.display = 'block';
-                console.log('After setting to block:', namesContainer.style.display);
-            } else {
-                console.error('❌ names-container NOT FOUND!');
-            }
-            
-            document.getElementById('person-selector').style.display = 'block';
-            document.getElementById('customer-name').style.display = 'none';
-            
-            system.selectedTreatments = [];
-            loadTreatments();
-            updateTreatmentSummary();
-        });
+        people2Btn.setAttribute('data-listener-attached', 'yes');
+        people2Btn.addEventListener('click', handlePerson2Click);
     }
     
     if (currentPersonSelect) {
@@ -404,6 +376,57 @@ function initializePeopleSelectors() {
     if (person2NameInput) {
         person2NameInput.addEventListener('input', updatePersonDropdownLabels);
     }
+}
+
+// ===== HANDLER FUNCTIONS =====
+function handlePerson1Click() {
+    console.log('👤 1 Person button clicked');
+    system.numberOfPeople = 1;
+    system.person1Treatments = [];
+    system.person2Treatments = [];
+    system.currentPersonSelecting = 'person1';
+    
+    document.getElementById('people-1-btn').classList.add('active');
+    document.getElementById('people-2-btn').classList.remove('active');
+    document.getElementById('names-container').style.display = 'none';
+    document.getElementById('person-selector').style.display = 'none';
+    document.getElementById('customer-name').style.display = 'block';
+    
+    system.selectedTreatments = [];
+    loadTreatments();
+    updateTreatmentSummary();
+}
+
+function handlePerson2Click() {
+    console.log('👥 2 People button clicked - HANDLER');
+    const namesContainer = document.getElementById('names-container');
+    console.log('namesContainer element:', namesContainer);
+    console.log('Current display before change:', namesContainer ? namesContainer.style.display : 'element not found');
+    
+    if (!namesContainer) {
+        console.error('❌ ERROR: names-container element NOT FOUND in DOM!');
+        return;
+    }
+    
+    system.numberOfPeople = 2;
+    system.person1Treatments = [];
+    system.person2Treatments = [];
+    system.currentPersonSelecting = 'person1';
+    
+    document.getElementById('people-1-btn').classList.remove('active');
+    document.getElementById('people-2-btn').classList.add('active');
+    
+    console.log('Before display change - element exists:', !!namesContainer);
+    namesContainer.style.display = 'block';
+    console.log('After setting to block:', namesContainer.style.display);
+    console.log('Computed display:', window.getComputedStyle(namesContainer).display);
+    
+    document.getElementById('person-selector').style.display = 'block';
+    document.getElementById('customer-name').style.display = 'none';
+    
+    system.selectedTreatments = [];
+    loadTreatments();
+    updateTreatmentSummary();
 }
 
 // Update person dropdown labels when names change
@@ -1211,18 +1234,33 @@ function nextDay() {
 }
 
 // Initialize
-window.addEventListener('load', () => {
-    console.log('⏱️  Window load event fired');
+console.log('⏱️  App.js loading - executing immediate initialization');
+
+// Wait for DOM to be ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+    // DOM is already loaded
+    initializeApp();
+}
+
+function initializeApp() {
+    console.log('⏱️  INITIALIZATION STARTING');
     initializeDefaultTreatments();
     console.log('✅ Initializing people selectors...');
     initializePeopleSelectors();
     console.log('✅ Initializing booking form...');
     initializeBookingForm();
     console.log('✅ All event listeners initialized');
-    loadTreatments();
-    loadBookings();
-    loadAdminTreatments();
-    loadBlockedSlots();
-    loadAdminBookings();
-});
+    
+    // Also set up window.load as extra backup for loading data
+    window.addEventListener('load', () => {
+        console.log('⏱️  Window load event fired (backup)');
+        loadTreatments();
+        loadBookings();
+        loadAdminTreatments();
+        loadBlockedSlots();
+        loadAdminBookings();
+    });
+}
 // Built: 1798004235
