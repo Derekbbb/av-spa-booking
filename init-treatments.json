@@ -1,0 +1,94 @@
+{
+  "treatments": [
+    {
+      "id": 1,
+      "name": "Swedish Massage",
+      "duration": 60,
+      "price": 450,
+      "description": "Classic full-body massage to relax muscles and improve circulation",
+      "therapist": "Sarah",
+      "commission": 20
+    },
+    {
+      "id": 2,
+      "name": "Deep Tissue Massage",
+      "duration": 60,
+      "price": 500,
+      "description": "Intensive massage targeting deeper muscle layers for tension relief",
+      "therapist": "Sarah",
+      "commission": 20
+    },
+    {
+      "id": 3,
+      "name": "Hot Stone Therapy",
+      "duration": 75,
+      "price": 550,
+      "description": "Relaxing treatment using heated stones for deep muscle relaxation",
+      "therapist": "Maria",
+      "commission": 20
+    },
+    {
+      "id": 4,
+      "name": "Facial Treatment",
+      "duration": 60,
+      "price": 400,
+      "description": "Professional facial cleansing, exfoliation and moisturizing",
+      "therapist": "Anna",
+      "commission": 20
+    },
+    {
+      "id": 5,
+      "name": "Body Scrub & Wrap",
+      "duration": 90,
+      "price": 600,
+      "description": "Full body exfoliation followed by luxurious wrap treatment",
+      "therapist": "Maria",
+      "commission": 20
+    },
+    {
+      "id": 6,
+      "name": "Aromatherapy Massage",
+      "duration": 60,
+      "price": 480,
+      "description": "Massage combined with essential oils for relaxation and wellness",
+      "therapist": "Sarah",
+      "commission": 20
+    },
+    {
+      "id": 7,
+      "name": "Reflexology",
+      "duration": 45,
+      "price": 350,
+      "description": "Therapeutic foot treatment targeting pressure points",
+      "therapist": "Anna",
+      "commission": 20
+    },
+    {
+      "id": 8,
+      "name": "Manicure",
+      "duration": 45,
+      "price": 300,
+      "description": "Professional nail care and polish application",
+      "therapist": "Lisa",
+      "commission": 20
+    },
+    {
+      "id": 9,
+      "name": "Pedicure",
+      "duration": 60,
+      "price": 350,
+      "description": "Professional foot care, nail treatment and polish",
+      "therapist": "Lisa",
+      "commission": 20
+    },
+    {
+      "id": 10,
+      "name": "Couples Massage",
+      "duration": 60,
+      "price": 850,
+      "description": "Relaxing massage for two in our private couples room",
+      "therapist": "Sarah & Maria",
+      "commission": 20
+    }
+  ]
+}

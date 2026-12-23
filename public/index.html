@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>African Vineyard Spa Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="nav-brand">
+          <h1>African Vineyard Spa</h1>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="#" onclick="navigateTo('home')">Home</a></li>
+          <li><a href="#" onclick="navigateTo('booking')">Book Treatment</a></li>
+          <li id="adminLink" style="display:none;"><a href="#" onclick="navigateTo('admin')">Admin</a></li>
+          <li id="therapistLink" style="display:none;"><a href="#" onclick="navigateTo('therapist')">My Schedule</a></li>
+          <li id="authLink"><a href="#" onclick="navigateTo('login')">Login</a></li>
+          <li id="logoutLink" style="display:none;"><a href="#" onclick="logout()">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Home Page -->
+      <section id="home" class="page">
+        <div class="container">
+          <div class="hero">
+            <h2>Welcome to African Vineyard Spa</h2>
+            <p>Rejuvenate your body and mind with our luxurious spa treatments</p>
+            <button class="btn btn-primary" onclick="navigateTo('booking')">Book a Treatment</button>
+          </div>
+
+          <!-- Spa Gallery -->
+          <section class="gallery-section">
+            <h3>Our Spa Oasis</h3>
+            <div class="spa-gallery" id="spaGallery">
+              <!-- Gallery images will be loaded here -->
+            </div>
+          </section>
+
+          <!-- About Treatments -->
+          <section class="treatments-preview">
+            <h3>Our Treatments</h3>
+            <div class="treatments-grid" id="treatmentsPreview">
+              <!-- Treatments will be loaded here -->
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Booking Page -->
+      <section id="booking" class="page" style="display:none;">
+        <div class="container">
+          <h2>Book Your Treatment</h2>
+          
+          <div class="booking-form">
+            <div class="form-group">
+              <label for="bookingTreatment">Select Treatment:</label>
+              <select id="bookingTreatment" onchange="updateAvailableSlots()">
+                <option value="">Choose a treatment...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bookingDate">Select Date:</label>
+              <input type="date" id="bookingDate" onchange="updateAvailableSlots()">
+            </div>
+
+            <div class="form-group">
+              <label for="bookingTime">Select Time:</label>
+              <select id="bookingTime">
+                <option value="">Choose a time...</option>
+              </select>
+            </div>
+
+            <div class="treatment-details" id="treatmentDetails"></div>
+
+            <div class="form-group">
+              <label for="bookingName">Full Name:</label>
+              <input type="text" id="bookingName" placeholder="Your full name">
+            </div>
+
+            <div class="form-group">
+              <label for="bookingEmail">Email:</label>
+              <input type="email" id="bookingEmail" placeholder="your@email.com">
+            </div>
+
+            <div class="form-group">
+              <label for="bookingPhone">Phone:</label>
+              <input type="tel" id="bookingPhone" placeholder="Your phone number">
+            </div>
+
+            <div class="form-group">
+              <label for="bookingNotes">Special Requests (optional):</label>
+              <textarea id="bookingNotes" placeholder="Any special requests or allergies..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitBooking()">Confirm Booking</button>
+            <button class="btn btn-secondary" onclick="navigateTo('home')">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Login Page -->
+      <section id="login" class="page" style="display:none;">
+        <div class="container">
+          <div class="auth-container">
+            <h2>Login</h2>
+            <div class="login-form">
+              <div class="form-group">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com">
+              </div>
+              <div class="form-group">
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" placeholder="Password">
+              </div>
+              <button class="btn btn-primary" onclick="login()">Login</button>
+              <p>Don't have an account? <a href="#" onclick="navigateTo('register')">Register here</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Register Page -->
+      <section id="register" class="page" style="display:none;">
+        <div class="container">
+          <div class="auth-container">
+            <h2>Create Account</h2>
+            <div class="register-form">
+              <div class="form-group">
+                <label for="registerName">Full Name:</label>
+                <input type="text" id="registerName" placeholder="Your name">
+              </div>
+              <div class="form-group">
+                <label for="registerEmail">Email:</label>
+                <input type="email" id="registerEmail" placeholder="your@email.com">
+              </div>
+              <div class="form-group">
+                <label for="registerPassword">Password:</label>
+                <input type="password" id="registerPassword" placeholder="Password">
+              </div>
+              <button class="btn btn-primary" onclick="register()">Register</button>
+              <p>Already have an account? <a href="#" onclick="navigateTo('login')">Login here</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Panel -->
+      <section id="admin" class="page" style="display:none;">
+        <div class="container">
+          <h2>Admin Dashboard</h2>
+          
+          <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchAdminTab('treatments')">Manage Treatments</button>
+            <button class="tab-btn" onclick="switchAdminTab('blocked')">Block Time Slots</button>
+            <button class="tab-btn" onclick="switchAdminTab('bookings')">View Bookings</button>
+            <button class="tab-btn" onclick="switchAdminTab('therapists')">Manage Therapists</button>
+            <button class="tab-btn" onclick="switchAdminTab('photos')">Spa Photos</button>
+          </div>
+
+          <!-- Treatments Tab -->
+          <div id="treatmentsTab" class="admin-tab">
+            <h3>Manage Treatments</h3>
+            <button class="btn btn-primary" onclick="showAddTreatment()">Add New Treatment</button>
+            
+            <div id="addTreatmentForm" class="form-container" style="display:none;">
+              <h4>Add Treatment</h4>
+              <div class="form-group">
+                <label for="treatName">Treatment Name:</label>
+                <input type="text" id="treatName">
+              </div>
+              <div class="form-group">
+                <label for="treatDescription">Description:</label>
+                <textarea id="treatDescription"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="treatDuration">Duration (minutes):</label>
+                <input type="number" id="treatDuration" value="60">
+              </div>
+              <div class="form-group">
+                <label for="treatPrice">Price (R):</label>
+                <input type="number" id="treatPrice" step="0.01">
+              </div>
+              <div class="form-group">
+                <label for="treatDetails">Details (comma separated):</label>
+                <textarea id="treatDetails" placeholder="e.g., Swedish massage, Hot stone therapy, Aromatherapy"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="saveTreatment()">Save Treatment</button>
+              <button class="btn btn-secondary" onclick="cancelAddTreatment()">Cancel</button>
+            </div>
+
+            <table class="treatments-table" id="treatmentsTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Duration</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Blocked Slots Tab -->
+          <div id="blockedTab" class="admin-tab" style="display:none;">
+            <h3>Block Time Slots</h3>
+            <button class="btn btn-primary" onclick="showBlockSlot()">Block a Slot</button>
+            
+            <div id="blockSlotForm" class="form-container" style="display:none;">
+              <h4>Block Time Slot</h4>
+              <div class="form-group">
+                <label for="blockDate">Date:</label>
+                <input type="date" id="blockDate">
+              </div>
+              <div class="form-group">
+                <label for="blockStartTime">Start Time:</label>
+                <input type="time" id="blockStartTime">
+              </div>
+              <div class="form-group">
+                <label for="blockEndTime">End Time:</label>
+                <input type="time" id="blockEndTime">
+              </div>
+              <div class="form-group">
+                <label for="blockReason">Reason:</label>
+                <input type="text" id="blockReason" placeholder="e.g., Maintenance, Staff Training">
+              </div>
+              <button class="btn btn-primary" onclick="saveBlockedSlot()">Block Slot</button>
+              <button class="btn btn-secondary" onclick="cancelBlockSlot()">Cancel</button>
+            </div>
+
+            <table class="blocked-slots-table" id="blockedSlotsTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Reason</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Bookings Tab -->
+          <div id="bookingsTab" class="admin-tab" style="display:none;">
+            <h3>View All Bookings</h3>
+            <div class="bookings-filter">
+              <input type="date" id="filterBookingDate" onchange="loadAllBookings()">
+            </div>
+            <table class="bookings-table" id="allBookingsTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Customer</th>
+                  <th>Treatment</th>
+                  <th>Therapist</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Therapists Tab -->
+          <div id="therapistsTab" class="admin-tab" style="display:none;">
+            <h3>Manage Therapists</h3>
+            <button class="btn btn-primary" onclick="showAddTherapist()">Add Therapist</button>
+            
+            <div id="addTherapistForm" class="form-container" style="display:none;">
+              <h4>Add Therapist</h4>
+              <div class="form-group">
+                <label for="therapyName">Name:</label>
+                <input type="text" id="therapyName">
+              </div>
+              <div class="form-group">
+                <label for="therapyEmail">Email:</label>
+                <input type="email" id="therapyEmail">
+              </div>
+              <div class="form-group">
+                <label for="therapyPassword">Password:</label>
+                <input type="password" id="therapyPassword">
+              </div>
+              <div class="form-group">
+                <label for="therapyCommission">Commission Rate (%):</label>
+                <input type="number" id="therapyCommission" value="15" step="0.5">
+              </div>
+              <button class="btn btn-primary" onclick="saveTherapist()">Save Therapist</button>
+              <button class="btn btn-secondary" onclick="cancelAddTherapist()">Cancel</button>
+            </div>
+
+            <table class="therapists-table" id="therapistsTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Commission Rate</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Photos Tab -->
+          <div id="photosTab" class="admin-tab" style="display:none;">
+            <h3>Manage Spa Photos</h3>
+            <div class="photo-upload">
+              <h4>Upload New Spa Photo</h4>
+              <input type="file" id="photoInput" accept="image/*">
+              <button class="btn btn-primary" onclick="uploadPhoto()">Upload</button>
+            </div>
+
+            <div class="photos-grid" id="photosGrid">
+              <!-- Photos will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Therapist Schedule Page -->
+      <section id="therapist" class="page" style="display:none;">
+        <div class="container">
+          <h2>My Schedule</h2>
+          
+          <div class="therapist-tabs">
+            <button class="tab-btn active" onclick="switchTherapistTab('schedule')">Schedule</button>
+            <button class="tab-btn" onclick="switchTherapistTab('earnings')">My Earnings</button>
+          </div>
+
+          <!-- Schedule Tab -->
+          <div id="scheduleTab" class="therapist-tab">
+            <div class="schedule-filter">
+              <input type="date" id="therapistFilterDate" onchange="loadTherapistSchedule()">
+            </div>
+            <table class="schedule-table" id="therapistScheduleTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Treatment</th>
+                  <th>Customer</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Earnings Tab -->
+          <div id="earningsTab" class="therapist-tab" style="display:none;">
+            <div class="earnings-filter">
+              <label>Select Month:</label>
+              <input type="month" id="earningsMonth" onchange="loadTherapistEarnings()">
+            </div>
+            
+            <div class="earnings-summary">
+              <div class="earning-box">
+                <h4>Total Earnings (Before Tax)</h4>
+                <p class="earning-amount" id="totalEarningsAmount">R 0.00</p>
+              </div>
+              <div class="earning-box">
+                <h4>Paid Earnings</h4>
+                <p class="earning-amount earning-paid" id="paidEarningsAmount">R 0.00</p>
+              </div>
+              <div class="earning-box">
+                <h4>Pending Earnings</h4>
+                <p class="earning-amount earning-pending" id="pendingEarningsAmount">R 0.00</p>
+              </div>
+            </div>
+
+            <table class="commissions-table" id="commissionsTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Treatment</th>
+                  <th>Customer</th>
+                  <th>Commission Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal for messages -->
+    <div id="messageModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3 id="modalTitle">Message</h3>
+        <p id="modalMessage"></p>
+        <button class="btn btn-primary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

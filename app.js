@@ -1,0 +1,1183 @@
+// ===== DEFAULT TREATMENTS DATA =====
+const DEFAULT_TREATMENTS = [
+    // Individual Massages
+    { id: 1, name: "Hand and Arm Massage", duration: 30, price: 350, therapist: "Available", category: "Massages" },
+    { id: 2, name: "Foot & Lower Leg Massage", duration: 30, price: 350, therapist: "Available", category: "Massages" },
+    { id: 3, name: "African Deep Scalp Massage", duration: 30, price: 380, therapist: "Available", category: "Massages" },
+    { id: 4, name: "Head, Neck and Shoulder Massage", duration: 50, price: 570, therapist: "Available", category: "Massages" },
+    { id: 5, name: "Back, Neck & Shoulders (30min)", duration: 30, price: 380, therapist: "Available", category: "Massages" },
+    { id: 6, name: "Back, Neck & Shoulders (45min)", duration: 45, price: 520, therapist: "Available", category: "Massages" },
+    { id: 7, name: "African Vineyard Full Body Massage", duration: 60, price: 680, therapist: "Available", category: "Massages" },
+    { id: 8, name: "Back, Neck & Shoulder Massage Hot Stones", duration: 45, price: 585, therapist: "Available", category: "Massages" },
+    { id: 9, name: "Spirit of Africa Rungu FBM Massage", duration: 60, price: 780, therapist: "Available", category: "Massages" },
+    { id: 10, name: "African Rungu Warrior Massage", duration: 60, price: 880, therapist: "Available", category: "Massages" },
+    { id: 11, name: "Full Body Massage Hot Stones", duration: 60, price: 780, therapist: "Available", category: "Massages" },
+    { id: 12, name: "Manual Lymphatic Cupping Drainage", duration: 60, price: 790, therapist: "Available", category: "Massages" },
+    { id: 13, name: "Full Body Exfoliation & Wrap", duration: 60, price: 680, therapist: "Available", category: "Massages" },
+    { id: 14, name: "Back Exfoliation with Shower", duration: 30, price: 380, therapist: "Available", category: "Massages" },
+    { id: 15, name: "Back Exfoliation & BNS", duration: 75, price: 840, therapist: "Available", category: "Massages" },
+    { id: 16, name: "Mom-to-Be Massage", duration: 45, price: 530, therapist: "Available", category: "Massages" },
+    { id: 17, name: "The Executive Refresh Massage", duration: 45, price: 450, therapist: "Available", category: "Massages" },
+    
+    // Gentlemen's Services
+    { id: 18, name: "Precision Nose Wax", duration: 15, price: 60, therapist: "Available", category: "Grooming" },
+    { id: 19, name: "Ear Wax Grooming", duration: 15, price: 60, therapist: "Available", category: "Grooming" },
+    { id: 20, name: "The Gentleman's Facial & Grooming", duration: 60, price: 550, therapist: "Available", category: "Grooming" },
+    { id: 21, name: "Gentleman's Back, Neck & Shoulder", duration: 45, price: 530, therapist: "Available", category: "Grooming" },
+    { id: 22, name: "Gentleman's Full Body Massage", duration: 60, price: 720, therapist: "Available", category: "Grooming" },
+    { id: 23, name: "Men's Hand or Foot Express Grooming", duration: 30, price: 280, therapist: "Available", category: "Grooming" },
+    { id: 24, name: "The Boss Manicure or Pedicure", duration: 60, price: 400, therapist: "Available", category: "Grooming" },
+    
+    // Couples Treatments
+    { id: 25, name: "Couples Massage", duration: 30, price: 680, therapist: "Available", category: "Couples" },
+    { id: 26, name: "Couples Massage (45min)", duration: 45, price: 800, therapist: "Available", category: "Couples" },
+    { id: 27, name: "The Celebration Couples", duration: 30, price: 550, therapist: "Available", category: "Couples" },
+    { id: 28, name: "The Celebration Couples (45min)", duration: 45, price: 670, therapist: "Available", category: "Couples" },
+    { id: 29, name: "The Harmonious Journey Couples", duration: 60, price: 990, therapist: "Available", category: "Couples" },
+    { id: 30, name: "Vineyard Date Night (30min)", duration: 30, price: 680, therapist: "Available", category: "Couples" },
+    { id: 31, name: "Vineyard Date Night (45min)", duration: 45, price: 800, therapist: "Available", category: "Couples" },
+    
+    // Facials
+    { id: 32, name: "Hydrating Honeybush Skin Treatment", duration: 45, price: 450, therapist: "Available", category: "Facials" },
+    { id: 33, name: "Lipid Rich Skin Treatment", duration: 60, price: 490, therapist: "Available", category: "Facials" },
+    { id: 34, name: "Vitamin C Skin Treatment", duration: 60, price: 490, therapist: "Available", category: "Facials" },
+    { id: 35, name: "Dermal Extraction Skin Treatment", duration: 60, price: 490, therapist: "Available", category: "Facials" },
+    { id: 36, name: "Dermal Detoxification & Purifying", duration: 60, price: 490, therapist: "Available", category: "Facials" },
+    { id: 37, name: "Vita-Gel Skin Treatment", duration: 60, price: 470, therapist: "Available", category: "Facials" },
+    { id: 38, name: "Phytic Clay Skin Treatment", duration: 60, price: 490, therapist: "Available", category: "Facials" },
+    { id: 39, name: "Phyto Enzyme Compounding (PEC)", duration: 60, price: 520, therapist: "Available", category: "Facials" },
+    { id: 40, name: "Hand and Arm De-Aging Treatment", duration: 45, price: 450, therapist: "Available", category: "Facials" },
+    { id: 41, name: "Eye Zone Treatment (Add-on)", duration: 15, price: 150, therapist: "Available", category: "Facials" },
+    { id: 42, name: "Melano Bright (Pigmentation)", duration: 15, price: 150, therapist: "Available", category: "Facials" },
+    { id: 43, name: "Niacinamide Treatment", duration: 15, price: 150, therapist: "Available", category: "Facials" },
+    
+    // Chemical Peels
+    { id: 44, name: "AHA + Chemipeel Treatment", duration: 60, price: 690, therapist: "Available", category: "Peels" },
+    { id: 45, name: "D-Age 5 Chemipeel Treatment", duration: 60, price: 690, therapist: "Available", category: "Peels" },
+    { id: 46, name: "TCA 8% & 12% Chemipeel Treatment", duration: 45, price: 550, therapist: "Available", category: "Peels" },
+    { id: 47, name: "DRM Resurface Peel", duration: 60, price: 750, therapist: "Available", category: "Peels" },
+    
+    // Manicures & Pedicures
+    { id: 48, name: "Express Manicure", duration: 30, price: 280, therapist: "Available", category: "Nails" },
+    { id: 49, name: "Express Pedicure", duration: 30, price: 280, therapist: "Available", category: "Nails" },
+    { id: 50, name: "Luxurious Manicure", duration: 60, price: 395, therapist: "Available", category: "Nails" },
+    { id: 51, name: "Luxurious Pedicure", duration: 60, price: 395, therapist: "Available", category: "Nails" },
+    { id: 52, name: "Luxurious Pedicure with Gel-It", duration: 90, price: 495, therapist: "Available", category: "Nails" },
+    { id: 53, name: "Gel Toes Removal", duration: 15, price: 40, therapist: "Available", category: "Nails" },
+    { id: 54, name: "Phyto Heel Treatment with PEC", duration: 45, price: 480, therapist: "Available", category: "Nails" },
+    { id: 55, name: "Heel Therapy", duration: 40, price: 460, therapist: "Available", category: "Nails" },
+    
+    // Wellness
+    { id: 56, name: "Hot Rock Sauna", duration: 20, price: 120, therapist: "Available", category: "Wellness" },
+    { id: 57, name: "Hydrotherapy", duration: 30, price: 150, therapist: "Available", category: "Wellness" },
+    { id: 58, name: "Herbal Bath", duration: 15, price: 105, therapist: "Available", category: "Wellness" },
+    { id: 59, name: "FIR Sauna Dome", duration: 45, price: 420, therapist: "Available", category: "Wellness" },
+];
+
+// ===== LOCAL STORAGE MANAGEMENT =====
+class BookingSystem {
+    constructor() {
+        this.treatments = this.loadData('treatments') || [];
+        this.bookings = this.loadData('bookings') || [];
+        this.blockedSlots = this.loadData('blockedSlots') || [];
+        this.selectedTreatments = [];
+        this.selectedTreatment = null;
+        this.selectedDate = null;
+        this.selectedTime = null;
+        
+        // New: Multi-person booking
+        this.numberOfPeople = 1;
+        this.person1Treatments = [];
+        this.person2Treatments = [];
+        this.currentPersonSelecting = 'person1';
+        this.person1Name = '';
+        this.person2Name = '';
+        
+        // Initialize default treatments if empty
+        if (this.treatments.length === 0) {
+            this.treatments = JSON.parse(JSON.stringify(DEFAULT_TREATMENTS));
+            this.saveData('treatments', this.treatments);
+        }
+    }
+
+    saveData(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    loadData(key) {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : null;
+    }
+
+    addTreatment(name, duration, price, description, therapist, commission) {
+        const treatment = {
+            id: Date.now(),
+            name,
+            duration: parseInt(duration),
+            price: parseFloat(price),
+            description,
+            therapist,
+            commission: parseInt(commission) || 0,
+            created: new Date().toISOString()
+        };
+        this.treatments.push(treatment);
+        this.saveData('treatments', this.treatments);
+        return treatment;
+    }
+
+    deleteTreatment(id) {
+        this.treatments = this.treatments.filter(t => t.id !== id);
+        this.saveData('treatments', this.treatments);
+    }
+
+    addBooking(treatment, date, time, customerName, email, phone, notes, groupSize = 1) {
+        const booking = {
+            id: Date.now(),
+            treatmentId: treatment.id,
+            treatmentName: treatment.name,
+            therapist: treatment.therapist,
+            date,
+            time,
+            duration: treatment.duration,
+            price: treatment.price,
+            customerName,
+            email,
+            phone,
+            notes,
+            groupSize: parseInt(groupSize) || 1,
+            created: new Date().toISOString()
+        };
+        this.bookings.push(booking);
+        this.saveData('bookings', this.bookings);
+        return booking;
+    }
+
+    deleteBooking(id) {
+        this.bookings = this.bookings.filter(b => b.id !== id);
+        this.saveData('bookings', this.bookings);
+    }
+
+    blockSlot(date, startTime, endTime, reason) {
+        const block = {
+            id: Date.now(),
+            date,
+            startTime,
+            endTime,
+            reason,
+            created: new Date().toISOString()
+        };
+        this.blockedSlots.push(block);
+        this.saveData('blockedSlots', this.blockedSlots);
+        return block;
+    }
+
+    removeBlockedSlot(id) {
+        this.blockedSlots = this.blockedSlots.filter(b => b.id !== id);
+        this.saveData('blockedSlots', this.blockedSlots);
+    }
+
+    isSlotBooked(date, time, duration) {
+        for (let booking of this.bookings) {
+            if (booking.date === date) {
+                const bookingStart = this.timeToMinutes(booking.time);
+                const bookingEnd = bookingStart + booking.duration;
+                const slotStart = this.timeToMinutes(time);
+                const slotEnd = slotStart + duration;
+
+                // Check overlap with 15 min buffer
+                if ((slotStart < bookingEnd + 15) && (slotEnd + 15 > bookingStart)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    isSlotBlocked(date, time, duration) {
+        for (let block of this.blockedSlots) {
+            if (block.date === date) {
+                const blockStart = this.timeToMinutes(block.startTime);
+                const blockEnd = this.timeToMinutes(block.endTime);
+                const slotStart = this.timeToMinutes(time);
+                const slotEnd = slotStart + duration;
+
+                if ((slotStart < blockEnd) && (slotEnd > blockStart)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    timeToMinutes(time) {
+        const [hours, minutes] = time.split(':').map(Number);
+        return hours * 60 + minutes;
+    }
+
+    minutesToTime(minutes) {
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    }
+
+    getBusinessHours(date) {
+        const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay();
+        
+        // Sunday
+        if (dayOfWeek === 0) {
+            return { start: '08:00', end: '13:00' };
+        }
+        // Mon-Sat
+        return { start: '08:00', end: '20:00' };
+    }
+
+    getAvailableSlots(date, duration) {
+        if (!date) return [];
+
+        const hours = this.getBusinessHours(date);
+        const startMinutes = this.timeToMinutes(hours.start);
+        const endMinutes = this.timeToMinutes(hours.end);
+        const slots = [];
+
+        for (let time = startMinutes; time + duration <= endMinutes; time += 60) {
+            const timeStr = this.minutesToTime(time);
+            if (!this.isSlotBooked(date, timeStr, duration) && !this.isSlotBlocked(date, timeStr, duration)) {
+                slots.push(timeStr);
+            }
+        }
+        return slots;
+    }
+
+    getTherapistBookings(therapist, date) {
+        return this.bookings.filter(b => 
+            b.therapist === therapist && b.date === date
+        ).sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    getTherapistMonthlyEarnings(therapist) {
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        const monthlyBookings = this.bookings.filter(b => {
+            if (b.therapist !== therapist) return false;
+            const bookingDate = new Date(b.date);
+            return bookingDate.getMonth() === currentMonth && bookingDate.getFullYear() === currentYear;
+        });
+
+        const treatment = this.treatments.find(t => t.therapist === therapist);
+        const commission = treatment ? treatment.commission : 0;
+        
+        const totalRevenue = monthlyBookings.reduce((sum, b) => sum + b.price, 0);
+        const earnings = (totalRevenue * commission) / 100;
+
+        return {
+            bookings: monthlyBookings.length,
+            commission,
+            totalRevenue,
+            earnings
+        };
+    }
+}
+
+// Initialize
+const system = new BookingSystem();
+
+// Load default treatments on first visit
+function initializeDefaultTreatments() {
+    if (system.treatments.length === 0) {
+        const defaultTreatments = [
+            { name: "Swedish Massage", duration: 60, price: 450, description: "Classic full-body massage to relax muscles and improve circulation", therapist: "Sarah", commission: 20 },
+            { name: "Deep Tissue Massage", duration: 60, price: 500, description: "Intensive massage targeting deeper muscle layers for tension relief", therapist: "Sarah", commission: 20 },
+            { name: "Hot Stone Therapy", duration: 75, price: 550, description: "Relaxing treatment using heated stones for deep muscle relaxation", therapist: "Maria", commission: 20 },
+            { name: "Facial Treatment", duration: 60, price: 400, description: "Professional facial cleansing, exfoliation and moisturizing", therapist: "Anna", commission: 20 },
+            { name: "Body Scrub & Wrap", duration: 90, price: 600, description: "Full body exfoliation followed by luxurious wrap treatment", therapist: "Maria", commission: 20 },
+            { name: "Aromatherapy Massage", duration: 60, price: 480, description: "Massage combined with essential oils for relaxation and wellness", therapist: "Sarah", commission: 20 },
+            { name: "Reflexology", duration: 45, price: 350, description: "Therapeutic foot treatment targeting pressure points", therapist: "Anna", commission: 20 },
+            { name: "Manicure", duration: 45, price: 300, description: "Professional nail care and polish application", therapist: "Lisa", commission: 20 },
+            { name: "Pedicure", duration: 60, price: 350, description: "Professional foot care, nail treatment and polish", therapist: "Lisa", commission: 20 },
+            { name: "Couples Massage", duration: 60, price: 850, description: "Relaxing massage for two in our private couples room", therapist: "Sarah & Maria", commission: 20 }
+        ];
+        
+        defaultTreatments.forEach(t => {
+            system.addTreatment(t.name, t.duration, t.price, t.description, t.therapist, t.commission);
+        });
+    }
+}
+
+// ===== PAGE NAVIGATION =====
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const page = e.target.dataset.page;
+        showPage(page);
+    });
+});
+
+function showPage(pageName) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(pageName + '-page').classList.add('active');
+    document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+
+    if (pageName === 'therapist') {
+        loadTherapistSelector();
+    }
+}
+
+// ===== PEOPLE SELECTION =====
+document.getElementById('people-1-btn').addEventListener('click', () => {
+    system.numberOfPeople = 1;
+    system.person1Treatments = [];
+    system.person2Treatments = [];
+    system.currentPersonSelecting = 'person1';
+    
+    document.getElementById('people-1-btn').classList.add('active');
+    document.getElementById('people-2-btn').classList.remove('active');
+    document.getElementById('names-container').style.display = 'none';
+    document.getElementById('person-selector').style.display = 'none';
+    document.getElementById('customer-name').style.display = 'block';
+    
+    system.selectedTreatments = [];
+    loadTreatments();
+    updateTreatmentSummary();
+});
+
+document.getElementById('people-2-btn').addEventListener('click', () => {
+    system.numberOfPeople = 2;
+    system.person1Treatments = [];
+    system.person2Treatments = [];
+    system.currentPersonSelecting = 'person1';
+    
+    document.getElementById('people-1-btn').classList.remove('active');
+    document.getElementById('people-2-btn').classList.add('active');
+    document.getElementById('names-container').style.display = 'block';
+    document.getElementById('person-selector').style.display = 'block';
+    document.getElementById('customer-name').style.display = 'none';
+    
+    system.selectedTreatments = [];
+    loadTreatments();
+    updateTreatmentSummary();
+});
+
+document.getElementById('current-person-select').addEventListener('change', (e) => {
+    system.currentPersonSelecting = e.target.value;
+    system.selectedTreatments = system.currentPersonSelecting === 'person1' ? system.person1Treatments : system.person2Treatments;
+    loadTreatments();
+    updateTreatmentSummary();
+});
+
+// Update person dropdown labels when names change
+function updatePersonDropdownLabels() {
+    const person1Name = document.getElementById('person1-name').value.trim() || 'Person 1';
+    const person2Name = document.getElementById('person2-name').value.trim() || 'Person 2';
+    
+    const options = document.getElementById('current-person-select').options;
+    options[0].text = person1Name;
+    options[1].text = person2Name;
+}
+
+// Add event listeners to name inputs
+document.getElementById('person1-name').addEventListener('input', updatePersonDropdownLabels);
+document.getElementById('person2-name').addEventListener('input', updatePersonDropdownLabels);
+
+// ===== BOOKING PAGE =====
+function loadTreatments() {
+    const container = document.getElementById('treatments-list');
+    
+    if (system.treatments.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No treatments available yet. Admin panel to add treatments.</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    system.treatments.forEach(treatment => {
+        const card = document.createElement('div');
+        card.className = 'treatment-card';
+        card.innerHTML = `
+            <div class="treatment-name">${treatment.name}</div>
+            <div class="treatment-duration">⏱️ ${treatment.duration} mins</div>
+            <div class="treatment-price">R${treatment.price.toFixed(2)}</div>
+        `;
+        card.addEventListener('click', () => selectTreatment(treatment, card));
+        container.appendChild(card);
+    });
+}
+
+function selectTreatment(treatment, card) {
+    // Toggle selection (multi-select)
+    if (card.classList.contains('selected')) {
+        card.classList.remove('selected');
+        system.selectedTreatments = system.selectedTreatments.filter(t => t.id !== treatment.id);
+    } else {
+        card.classList.add('selected');
+        system.selectedTreatments.push(treatment);
+    }
+    
+    // Update person-specific treatments
+    if (system.numberOfPeople === 2) {
+        if (system.currentPersonSelecting === 'person1') {
+            system.person1Treatments = system.selectedTreatments;
+        } else {
+            system.person2Treatments = system.selectedTreatments;
+        }
+    }
+    
+    // Keep selectedTreatment for backward compatibility (use first selected)
+    system.selectedTreatment = system.selectedTreatments.length > 0 ? system.selectedTreatments[0] : null;
+    
+    updateTreatmentSummary();
+    loadTimeSlots();
+}
+
+function updateTreatmentSummary() {
+    const summary = document.getElementById('selected-treatments-summary') || createSummaryElement();
+    
+    if (system.selectedTreatments.length === 0) {
+        summary.style.display = 'none';
+        return;
+    }
+    
+    summary.style.display = 'block';
+    
+    let personLabel = 'Your';
+    if (system.numberOfPeople === 2) {
+        if (system.currentPersonSelecting === 'person1') {
+            const name1 = document.getElementById('person1-name').value.trim();
+            personLabel = name1 || 'Person 1';
+        } else {
+            const name2 = document.getElementById('person2-name').value.trim();
+            personLabel = name2 || 'Person 2';
+        }
+    }
+    
+    let html = `<h3 style="margin-top: 20px; margin-bottom: 15px;">${personLabel} - Selected Treatments:</h3>`;
+    html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;">';
+    
+    let totalPrice = 0;
+    system.selectedTreatments.forEach(t => {
+        totalPrice += t.price;
+        html += `<div style="background: #f4f1ee; padding: 12px; border-left: 4px solid #8b7355; border-radius: 2px;">
+            <div style="font-weight: bold; color: #2d2d2d;">${t.name}</div>
+            <div style="color: #666; font-size: 0.9rem;">⏱️ ${t.duration} mins</div>
+            <div style="color: #8b7355; font-weight: bold;">R${t.price.toFixed(2)}</div>
+        </div>`;
+    });
+    
+    html += '</div>';
+    html += `<div style="margin-top: 15px; padding: 15px; background: #e8ddd1; border-left: 4px solid #8b7355;">
+        <div style="font-size: 1.1rem; color: #2d2d2d;">
+            <strong>${system.selectedTreatments.length}</strong> treatment${system.selectedTreatments.length > 1 ? 's' : ''} selected
+        </div>
+        <div style="color: #666; margin-top: 5px;">Total: R${totalPrice.toFixed(2)}</div>
+        <div style="color: #666; font-size: 0.9rem; margin-top: 5px; font-style: italic;">Click to deselect any treatment</div>
+    </div>`;
+    
+    summary.innerHTML = html;
+}
+}
+
+function createSummaryElement() {
+    const container = document.getElementById('treatments-container');
+    const summary = document.createElement('div');
+    summary.id = 'selected-treatments-summary';
+    summary.style.marginTop = '30px';
+    container.appendChild(summary);
+    return summary;
+}
+
+document.getElementById('booking-date').addEventListener('change', (e) => {
+    system.selectedDate = e.target.value;
+    loadTimeSlots();
+});
+
+function loadTimeSlots() {
+    const container = document.getElementById('time-slots');
+    const info = document.getElementById('slot-info');
+
+    if (system.selectedTreatments.length === 0) {
+        container.innerHTML = '<p>Select at least one treatment first</p>';
+        return;
+    }
+
+    if (!system.selectedDate) {
+        container.innerHTML = '<p>Select a date first</p>';
+        return;
+    }
+
+    // Get the longest duration among selected treatments
+    const maxDuration = Math.max(...system.selectedTreatments.map(t => t.duration));
+    
+    const slots = system.getAvailableSlots(system.selectedDate, maxDuration);
+    
+    if (slots.length === 0) {
+        info.textContent = '❌ No available slots for this date';
+        container.innerHTML = '';
+        return;
+    }
+
+    info.textContent = `✅ ${slots.length} slots available`;
+    container.innerHTML = '';
+
+    slots.forEach(time => {
+        const isBooked = system.isSlotBooked(system.selectedDate, time, system.selectedTreatment.duration);
+        const isBlocked = system.isSlotBlocked(system.selectedDate, time, system.selectedTreatment.duration);
+        
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-slot';
+        btn.textContent = time;
+
+        if (isBooked) {
+            btn.classList.add('booked');
+            btn.disabled = true;
+        } else if (isBlocked) {
+            btn.classList.add('blocked');
+            btn.disabled = true;
+        } else {
+            btn.classList.add('available');
+            btn.addEventListener('click', () => selectTime(time, btn));
+        }
+
+        container.appendChild(btn);
+    });
+}
+
+function selectTime(time, btn) {
+    document.querySelectorAll('.time-slot.available').forEach(s => s.classList.remove('selected'));
+    btn.classList.add('selected');
+    system.selectedTime = time;
+}
+
+document.getElementById('booking-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // Validation depends on number of people
+    if (system.numberOfPeople === 1) {
+        if (system.selectedTreatments.length === 0 || !system.selectedDate || !system.selectedTime) {
+            alert('Please select at least one treatment, a date, and a time');
+            return;
+        }
+    } else {
+        // 2 people mode
+        if ((system.person1Treatments.length === 0 && system.person2Treatments.length === 0) || 
+            !system.selectedDate || !system.selectedTime) {
+            alert('Please select at least one treatment for each person, a date, and a time');
+            return;
+        }
+        if (!document.getElementById('person1-name').value || !document.getElementById('person2-name').value) {
+            alert('Please enter names for both people');
+            return;
+        }
+    }
+
+    const email = document.getElementById('customer-email').value;
+    const phone = document.getElementById('customer-phone').value;
+    const notes = document.getElementById('customer-notes').value;
+
+    const bookings = [];
+
+    if (system.numberOfPeople === 1) {
+        // Single person booking
+        const name = document.getElementById('customer-name').value;
+        const groupSize = document.getElementById('group-size').value;
+
+        system.selectedTreatments.forEach((treatment, index) => {
+            let timeOffset = 0;
+            for (let i = 0; i < index; i++) {
+                timeOffset += system.selectedTreatments[i].duration;
+            }
+            
+            const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+            const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+            const hours = Math.floor(treatmentStartMinutes / 60);
+            const mins = treatmentStartMinutes % 60;
+            const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+            
+            const booking = system.addBooking(
+                treatment,
+                system.selectedDate,
+                treatmentTime,
+                name,
+                email,
+                phone,
+                notes + (system.selectedTreatments.length > 1 ? ` [Treatment ${index + 1} of ${system.selectedTreatments.length}]` : ''),
+                groupSize
+            );
+            bookings.push(booking);
+        });
+    } else {
+        // Two people booking
+        const person1Name = document.getElementById('person1-name').value;
+        const person2Name = document.getElementById('person2-name').value;
+
+        // Check if both people have Couples Massage
+        const p1HasCouples = system.person1Treatments.some(t => t.name === 'Couples Massage');
+        const p2HasCouples = system.person2Treatments.some(t => t.name === 'Couples Massage');
+
+        if (p1HasCouples && p2HasCouples) {
+            // If both select couples massage, they book together
+            const couplesTreatment = system.person1Treatments.find(t => t.name === 'Couples Massage');
+            
+            const booking = system.addBooking(
+                couplesTreatment,
+                system.selectedDate,
+                system.selectedTime,
+                `${person1Name} & ${person2Name}`,
+                email,
+                phone,
+                notes + ` [Couples Massage - ${person1Name} & ${person2Name}]`,
+                1
+            );
+            bookings.push(booking);
+
+            // Add other treatments for person 1
+            system.person1Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
+                const couplesDuration = couplesTreatment.duration;
+                let timeOffset = couplesDuration;
+                for (let i = 0; i < index; i++) {
+                    timeOffset += system.person1Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
+                }
+                
+                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                const hours = Math.floor(treatmentStartMinutes / 60);
+                const mins = treatmentStartMinutes % 60;
+                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                
+                const booking = system.addBooking(
+                    treatment,
+                    system.selectedDate,
+                    treatmentTime,
+                    person1Name,
+                    email,
+                    phone,
+                    notes,
+                    1
+                );
+                bookings.push(booking);
+            });
+
+            // Add other treatments for person 2
+            system.person2Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
+                const couplesDuration = couplesTreatment.duration;
+                let timeOffset = couplesDuration;
+                for (let i = 0; i < index; i++) {
+                    timeOffset += system.person2Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
+                }
+                
+                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                const hours = Math.floor(treatmentStartMinutes / 60);
+                const mins = treatmentStartMinutes % 60;
+                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                
+                const booking = system.addBooking(
+                    treatment,
+                    system.selectedDate,
+                    treatmentTime,
+                    person2Name,
+                    email,
+                    phone,
+                    notes,
+                    1
+                );
+                bookings.push(booking);
+            });
+        } else {
+            // Different treatments - book separately
+            system.person1Treatments.forEach((treatment, index) => {
+                let timeOffset = 0;
+                for (let i = 0; i < index; i++) {
+                    timeOffset += system.person1Treatments[i].duration;
+                }
+                
+                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                const hours = Math.floor(treatmentStartMinutes / 60);
+                const mins = treatmentStartMinutes % 60;
+                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                
+                const booking = system.addBooking(
+                    treatment,
+                    system.selectedDate,
+                    treatmentTime,
+                    person1Name,
+                    email,
+                    phone,
+                    notes,
+                    1
+                );
+                bookings.push(booking);
+            });
+
+            system.person2Treatments.forEach((treatment, index) => {
+                let timeOffset = 0;
+                for (let i = 0; i < index; i++) {
+                    timeOffset += system.person2Treatments[i].duration;
+                }
+                
+                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                const hours = Math.floor(treatmentStartMinutes / 60);
+                const mins = treatmentStartMinutes % 60;
+                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                
+                const booking = system.addBooking(
+                    treatment,
+                    system.selectedDate,
+                    treatmentTime,
+                    person2Name,
+                    email,
+                    phone,
+                    notes,
+                    1
+                );
+                bookings.push(booking);
+            });
+        }
+    }
+
+    showConfirmationMultiple(bookings);
+    document.getElementById('booking-form').reset();
+    system.selectedTreatments = [];
+    system.person1Treatments = [];
+    system.person2Treatments = [];
+    system.selectedTreatment = null;
+    system.selectedDate = null;
+    system.selectedTime = null;
+    system.numberOfPeople = 1;
+    system.currentPersonSelecting = 'person1';
+    
+    document.getElementById('people-1-btn').classList.add('active');
+    document.getElementById('people-2-btn').classList.remove('active');
+    document.getElementById('names-container').style.display = 'none';
+    document.getElementById('person-selector').style.display = 'none';
+    document.getElementById('customer-name').style.display = 'block';
+    
+    loadTreatments();
+    loadTimeSlots();
+    loadBookings();
+});
+
+function showConfirmation(booking) {
+    const details = document.getElementById('confirmation-details');
+    const bookingDate = new Date(booking.date);
+    const dateStr = bookingDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    details.innerHTML = `
+        <div style="margin-bottom: 15px;">
+            <strong>${booking.treatmentName}</strong><br>
+            📅 ${dateStr}<br>
+            🕐 ${booking.time}<br>
+            ⏱️ ${booking.duration} minutes<br>
+            💰 R${booking.price.toFixed(2)}<br>
+            👨 ${booking.customerName}
+        </div>
+    `;
+
+    document.getElementById('success-modal').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('success-modal').classList.remove('show');
+}
+
+function showConfirmationMultiple(bookings) {
+    const details = document.getElementById('confirmation-details');
+    
+    if (bookings.length === 1) {
+        // Single treatment - use standard confirmation
+        showConfirmation(bookings[0]);
+        return;
+    }
+    
+    const bookingDate = new Date(bookings[0].date);
+    const dateStr = bookingDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    
+    // Group bookings by customer name
+    const bookingsByCustomer = {};
+    bookings.forEach(booking => {
+        if (!bookingsByCustomer[booking.customerName]) {
+            bookingsByCustomer[booking.customerName] = [];
+        }
+        bookingsByCustomer[booking.customerName].push(booking);
+    });
+    
+    let html = `<div style="margin-bottom: 15px;">
+        <h3 style="color: #2d2d2d; margin-top: 0; margin-bottom: 15px;">✅ Bookings Confirmed!</h3>
+        <p style="color: #666; margin-bottom: 15px;">
+            You have successfully booked <strong>${bookings.length}</strong> treatments.
+        </p>
+        
+        <div style="background: #f4f1ee; padding: 15px; border-left: 4px solid #8b7355; margin-bottom: 15px; border-radius: 2px;">
+            <div style="font-weight: bold; color: #2d2d2d; margin-bottom: 10px;">📅 Date: ${dateStr}</div>
+    `;
+    
+    let totalPrice = 0;
+    let bookingIndex = 1;
+    
+    // Display bookings grouped by customer
+    Object.keys(bookingsByCustomer).forEach(customerName => {
+        const customerBookings = bookingsByCustomer[customerName];
+        html += `<div style="margin-bottom: 10px; padding: 10px; background: white; border-left: 3px solid #8b7355;">
+            <div style="font-weight: bold; color: #2d2d2d; margin-bottom: 8px;">👤 ${customerName}</div>
+        `;
+        
+        customerBookings.forEach((booking, idx) => {
+            totalPrice += booking.price;
+            html += `
+                <div style="color: #666; font-size: 0.9rem; margin-bottom: 6px;">
+                    <div><strong>${booking.treatmentName}</strong></div>
+                    <div>🕐 ${booking.time} (⏱️ ${booking.duration} mins) - R${booking.price.toFixed(2)}</div>
+                </div>
+            `;
+            if (idx < customerBookings.length - 1) {
+                html += `<div style="border-top: 1px solid #e0d5ca; margin: 8px 0;"></div>`;
+            }
+        });
+        
+        html += `</div>`;
+    });
+    
+    html += `
+        </div>
+        
+        <div style="background: #e8ddd1; padding: 15px; border-left: 4px solid #8b7355; border-radius: 2px; margin-bottom: 15px;">
+            <div style="font-size: 1.1rem; color: #2d2d2d;">
+                <strong>Total: R${totalPrice.toFixed(2)}</strong>
+            </div>
+        </div>
+    </div>`;
+    
+    details.innerHTML = html;
+    document.getElementById('success-modal').classList.add('show');
+}
+
+function loadBookings() {
+    const container = document.getElementById('bookings-list');
+    const upcoming = system.bookings.filter(b => new Date(b.date) >= new Date()).sort((a, b) => a.date.localeCompare(b.date));
+
+    if (upcoming.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No upcoming bookings</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    upcoming.forEach(booking => {
+        const bookingDate = new Date(booking.date);
+        const dateStr = bookingDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        
+        const item = document.createElement('div');
+        item.className = 'booking-item';
+        item.innerHTML = `
+            <div class="booking-title">${booking.treatmentName}</div>
+            <div class="booking-detail"><span>📅 ${dateStr}</span> <span>🕐 ${booking.time}</span></div>
+            <div class="booking-detail"><span>👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})</span> <span>💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)}</span></div>
+            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span></div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+// ===== ADMIN PAGE =====
+document.getElementById('add-treatment-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('treatment-name').value;
+    const duration = document.getElementById('treatment-duration').value;
+    const price = document.getElementById('treatment-price').value;
+    const description = document.getElementById('treatment-description').value;
+    const therapist = document.getElementById('treatment-therapist').value;
+    const commission = document.getElementById('treatment-commission').value;
+
+    system.addTreatment(name, duration, price, description, therapist, commission);
+    
+    document.getElementById('add-treatment-form').reset();
+    loadAdminTreatments();
+    loadTreatments();
+    loadTherapistSelector();
+
+    alert('✅ Treatment added!');
+});
+
+function loadAdminTreatments() {
+    const container = document.getElementById('admin-treatments');
+
+    if (system.treatments.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No treatments added yet</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    system.treatments.forEach(treatment => {
+        const item = document.createElement('div');
+        item.className = 'admin-treatment-item';
+        item.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <strong>${treatment.name}</strong><br>
+                    <small>Duration: ${treatment.duration} mins | Price: R${treatment.price.toFixed(2)}</small><br>
+                    <small>Therapist: ${treatment.therapist || 'N/A'} | Commission: ${treatment.commission}%</small><br>
+                    <small style="color: #999;">${treatment.description || 'No description'}</small>
+                </div>
+                <button class="btn btn-danger" onclick="deleteTreatmentConfirm(${treatment.id})">Delete</button>
+            </div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function deleteTreatmentConfirm(id) {
+    if (confirm('Delete this treatment?')) {
+        system.deleteTreatment(id);
+        loadAdminTreatments();
+        loadTreatments();
+        loadTherapistSelector();
+    }
+}
+
+document.getElementById('block-slot-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const date = document.getElementById('block-date').value;
+    const startTime = document.getElementById('block-start-time').value;
+    const endTime = document.getElementById('block-end-time').value;
+    const reason = document.getElementById('block-reason').value;
+
+    if (startTime >= endTime) {
+        alert('End time must be after start time');
+        return;
+    }
+
+    system.blockSlot(date, startTime, endTime, reason);
+    
+    document.getElementById('block-slot-form').reset();
+    loadBlockedSlots();
+    loadTimeSlots();
+
+    alert('✅ Time slot blocked!');
+});
+
+function loadBlockedSlots() {
+    const container = document.getElementById('blocked-slots-list');
+
+    if (system.blockedSlots.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No blocked slots</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    system.blockedSlots.forEach(block => {
+        const blockDate = new Date(block.date);
+        const dateStr = blockDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        
+        const item = document.createElement('div');
+        item.className = 'blocked-slot-item';
+        item.innerHTML = `
+            <div>
+                <strong>${dateStr}</strong> | ${block.startTime} - ${block.endTime}<br>
+                <small>${block.reason || 'No reason'}</small>
+            </div>
+            <button class="btn btn-danger" onclick="removeBlockedSlot(${block.id})">Remove</button>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function removeBlockedSlot(id) {
+    system.removeBlockedSlot(id);
+    loadBlockedSlots();
+    loadTimeSlots();
+}
+
+function loadAdminBookings() {
+    const container = document.getElementById('admin-bookings');
+
+    if (system.bookings.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No bookings yet</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    const sorted = [...system.bookings].sort((a, b) => b.date.localeCompare(a.date));
+    
+    sorted.forEach(booking => {
+        const bookingDate = new Date(booking.date);
+        const dateStr = bookingDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        
+        const item = document.createElement('div');
+        item.className = 'admin-booking-item';
+        item.innerHTML = `
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <strong>${booking.treatmentName}</strong><br>
+                    📅 ${dateStr} at ${booking.time} | 👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})<br>
+                    📱 ${booking.phone} | ✉️ ${booking.email}<br>
+                    💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)} | 👨 ${booking.therapist || 'N/A'}
+                </div>
+                <button class="btn btn-danger" onclick="deleteBookingConfirm(${booking.id})">Cancel</button>
+            </div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function deleteBookingConfirm(id) {
+    if (confirm('Cancel this booking?')) {
+        system.deleteBooking(id);
+        loadAdminBookings();
+        loadBookings();
+        loadTimeSlots();
+    }
+}
+
+function exportToJSON() {
+    const data = {
+        treatments: system.treatments,
+        bookings: system.bookings,
+        blockedSlots: system.blockedSlots,
+        exported: new Date().toISOString()
+    };
+
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `spa-bookings-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+}
+
+function importFromJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (data.treatments) system.treatments = data.treatments;
+            if (data.bookings) system.bookings = data.bookings;
+            if (data.blockedSlots) system.blockedSlots = data.blockedSlots;
+
+            system.saveData('treatments', system.treatments);
+            system.saveData('bookings', system.bookings);
+            system.saveData('blockedSlots', system.blockedSlots);
+
+            alert('✅ Data imported successfully!');
+            location.reload();
+        } catch (error) {
+            alert('❌ Invalid file format');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function clearAllData() {
+    system.treatments = [];
+    system.bookings = [];
+    system.blockedSlots = [];
+    system.saveData('treatments', []);
+    system.saveData('bookings', []);
+    system.saveData('blockedSlots', []);
+    alert('✅ All data cleared!');
+    location.reload();
+}
+
+// ===== THERAPIST PAGE =====
+function loadTherapistSelector() {
+    const selector = document.getElementById('therapist-selector');
+    const therapists = [...new Set(system.treatments.map(t => t.therapist).filter(t => t))];
+
+    selector.innerHTML = '<option value="">Choose a therapist...</option>';
+    therapists.forEach(therapist => {
+        const option = document.createElement('option');
+        option.value = therapist;
+        option.textContent = therapist;
+        selector.appendChild(option);
+    });
+}
+
+function loadTherapistData() {
+    const selector = document.getElementById('therapist-selector');
+    const therapist = selector.value;
+
+    if (!therapist) {
+        document.getElementById('therapist-schedule').style.display = 'none';
+        return;
+    }
+
+    document.getElementById('therapist-schedule').style.display = 'block';
+    document.getElementById('therapist-date').valueAsDate = new Date();
+    loadTherapistBookings();
+    loadTherapistEarnings();
+}
+
+function loadTherapistBookings() {
+    const selector = document.getElementById('therapist-selector');
+    const therapist = selector.value;
+    const dateInput = document.getElementById('therapist-date').value;
+    
+    if (!dateInput) return;
+
+    const bookings = system.getTherapistBookings(therapist, dateInput);
+    const container = document.getElementById('therapist-bookings');
+
+    if (bookings.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No bookings for this date</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    bookings.forEach(booking => {
+        const item = document.createElement('div');
+        item.className = 'therapist-booking-item';
+        item.innerHTML = `
+            <div class="booking-title">${booking.treatmentName}</div>
+            <div class="booking-detail"><span>🕐 ${booking.time}</span> <span>⏱️ ${booking.duration} mins</span></div>
+            <div class="booking-detail"><span>👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})</span> <span>💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)}</span></div>
+            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span></div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function loadTherapistEarnings() {
+    const selector = document.getElementById('therapist-selector');
+    const therapist = selector.value;
+
+    const earnings = system.getTherapistMonthlyEarnings(therapist);
+
+    document.getElementById('total-bookings').textContent = earnings.bookings;
+    document.getElementById('commission-rate').textContent = earnings.commission + '%';
+    document.getElementById('total-revenue').textContent = 'R' + earnings.totalRevenue.toFixed(2);
+    document.getElementById('therapist-earnings').textContent = 'R' + earnings.earnings.toFixed(2);
+}
+
+function previousDay() {
+    const dateInput = document.getElementById('therapist-date');
+    const date = new Date(dateInput.value);
+    date.setDate(date.getDate() - 1);
+    dateInput.valueAsDate = date;
+    loadTherapistBookings();
+}
+
+function nextDay() {
+    const dateInput = document.getElementById('therapist-date');
+    const date = new Date(dateInput.value);
+    date.setDate(date.getDate() + 1);
+    dateInput.valueAsDate = date;
+    loadTherapistBookings();
+}
+
+// Initialize
+window.addEventListener('load', () => {
+    initializeDefaultTreatments();
+    loadTreatments();
+    loadBookings();
+    loadAdminTreatments();
+    loadBlockedSlots();
+    loadAdminBookings();
+});

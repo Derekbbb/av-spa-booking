@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>African Vineyard - Spa Bookings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #f4f1ee;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 20px 0;
+            border-bottom: 1px solid #e0dcd7;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: normal;
+            font-style: italic;
+            color: #2d2d2d;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            font-size: 1.2rem;
+            font-weight: normal;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            color: #666;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        nav button:hover, nav button.active {
+            color: #8b7355;
+            border-bottom-color: #8b7355;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><pattern id="leaf" patternUnits="userSpaceOnUse" width="200" height="200"><circle cx="100" cy="100" r="3" fill="%23d4c5b0" opacity="0.3"/></pattern></defs><rect fill="%23e8ddd1" width="1200" height="600"/><rect fill="url(%23leaf)" width="1200" height="600"/></svg>');
+            background-size: cover;
+            background-position: center;
+            padding: 100px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: normal;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            font-style: italic;
+        }
+
+        /* Page Content */
+        .page {
+            display: none;
+            padding: 60px 20px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #2d2d2d;
+            font-weight: normal;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        /* Section */
+        .section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-left: 4px solid #8b7355;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #2d2d2d;
+            font-weight: normal;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #e0dcd7;
+            padding-bottom: 15px;
+        }
+
+        /* Form Elements */
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #d0ccc7;
+            background-color: #fafaf8;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8b7355;
+            background-color: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Treatments Grid */
+        .treatments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .treatment-card {
+            background: #fafaf8;
+            padding: 25px;
+            border: 1px solid #d0ccc7;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .treatment-card:hover {
+            border-left-color: #8b7355;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        .treatment-card.selected {
+            background: #e8ddd1;
+            border-left-color: #8b7355;
+            position: relative;
+        }
+        
+        .treatment-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #8b7355;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .people-btn {
+            background: white;
+            border: 2px solid #d0ccc7;
+            padding: 20px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            flex: 1;
+            text-align: center;
+            font-family: Georgia, serif;
+        }
+
+        .people-btn:hover {
+            border-left-color: #8b7355;
+            background: #f4f1ee;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .people-btn.active {
+            background: #e8ddd1;
+            border-left-color: #8b7355;
+            font-weight: bold;
+        }
+
+        .treatment-name {
+            font-size: 1.3rem;
+            font-weight: normal;
+            margin-bottom: 8px;
+            color: #2d2d2d;
+            letter-spacing: 0.5px;
+        }
+
+        .treatment-duration {
+            font-size: 0.95rem;
+            color: #888;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .treatment-price {
+            font-size: 1.2rem;
+            color: #8b7355;
+            font-weight: normal;
+            margin-top: 12px;
+        }
+
+        .treatment-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* Time Slots */
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .time-slot {
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #d0ccc7;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .time-slot.available {
+            background: #c8e6c9;
+            border-color: #8b7355;
+        }
+
+        .time-slot.available:hover {
+            background: #a5d6a7;
+        }
+
+        .time-slot.booked {
+            background: #e0e0e0;
+            border-color: #bbb;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .time-slot.selected {
+            background: #8b7355;
+            color: white;
+            border-color: #8b7355;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 40px;
+            border: 2px solid #8b7355;
+            background: white;
+            color: #8b7355;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: normal;
+        }
+
+        .btn:hover {
+            background: #8b7355;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #8b7355;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #6b5345;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #8b7355;
+        }
+
+        .btn-delete {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            background: #d4c4b0;
+            color: #333;
+            border: none;
+        }
+
+        .btn-delete:hover {
+            background: #c0a877;
+        }
+
+        /* Bookings List */
+        .bookings-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .booking-item {
+            padding: 20px;
+            background: #fafaf8;
+            border-left: 4px solid #8b7355;
+        }
+
+        .booking-title {
+            font-size: 1.2rem;
+            font-weight: normal;
+            margin-bottom: 12px;
+            color: #2d2d2d;
+            letter-spacing: 0.5px;
+        }
+
+        .booking-detail {
+            margin: 8px 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .booking-detail strong {
+            color: #333;
+            font-weight: normal;
+        }
+
+        /* Date Input */
+        input[type="date"] {
+            font-family: 'Georgia', serif;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Info Text */
+        .info-text {
+            color: #888;
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            border-left: 4px solid #8b7355;
+        }
+
+        .modal-content h2 {
+            font-size: 2rem;
+            font-weight: normal;
+            margin-bottom: 25px;
+            color: #2d2d2d;
+            letter-spacing: 1px;
+        }
+
+        .confirmation-detail {
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .confirmation-detail strong {
+            color: #333;
+            font-weight: normal;
+        }
+
+        /* Admin Section */
+        .admin-treatment-item {
+            padding: 20px;
+            background: #fafaf8;
+            border-left: 4px solid #8b7355;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .admin-treatment-info {
+            flex: 1;
+        }
+
+        .admin-treatment-name {
+            font-size: 1.1rem;
+            font-weight: normal;
+            margin-bottom: 8px;
+            color: #2d2d2d;
+        }
+
+        .admin-treatment-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            nav button {
+                font-size: 0.9rem;
+            }
+
+            .treatments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .time-slots-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+
+            .section {
+                padding: 25px;
+            }
+        }
+
+        .therapist-earnings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .earning-card {
+            background: #fafaf8;
+            padding: 25px;
+            border-left: 4px solid #8b7355;
+            text-align: center;
+        }
+
+        .earning-label {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .earning-value {
+            font-size: 1.8rem;
+            color: #8b7355;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">african <span>Vineyard</span></div>
+                <nav>
+                    <button class="nav-btn active" data-page="booking">Spa Bookings</button>
+                    <button class="nav-btn" data-page="admin">Admin</button>
+                    <button class="nav-btn" data-page="therapist">Therapist</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container">
+            <h1>Spa Bookings</h1>
+            <p>Book your treatment at African Vineyard</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- BOOKING PAGE -->
+        <section id="booking-page" class="page active">
+            <h2 class="page-title">Book Your Treatment</h2>
+            <p class="page-subtitle">Select treatment, date and time to confirm your booking</p>
+
+            <!-- People Selection -->
+            <div class="section" id="people-selector-container">
+                <h3 class="section-title">👥 How many people?</h3>
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <button type="button" id="people-1-btn" class="people-btn active" data-people="1">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">👤</div>
+                        <div style="font-weight: bold;">1 Person</div>
+                    </button>
+                    <button type="button" id="people-2-btn" class="people-btn" data-people="2">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">👥</div>
+                        <div style="font-weight: bold;">2 People</div>
+                    </button>
+                </div>
+                <div id="names-container" style="display: none; margin-bottom: 20px; padding: 15px; background: #f4f1ee; border-left: 4px solid #8b7355;">
+                    <label style="display: block; margin-bottom: 12px; color: #2d2d2d; font-weight: bold;">Client Names:</label>
+                    <input type="text" id="person1-name" placeholder="First person's name" required style="margin-bottom: 10px;">
+                    <input type="text" id="person2-name" placeholder="Second person's name" required>
+                </div>
+            </div>
+
+            <!-- Treatment Selection -->
+            <div class="section" id="treatments-container">
+                <h3 class="section-title">1. Select Your Treatment (Click to select/deselect)</h3>
+                <div id="person-selector" style="display: none; margin-bottom: 15px; padding: 12px; background: #e8ddd1; border-left: 4px solid #8b7355;">
+                    <label style="font-weight: bold; margin-right: 15px;">Selecting for:</label>
+                    <select id="current-person-select" style="padding: 8px 12px; border: 1px solid #8b7355; border-radius: 2px; font-family: Georgia, serif;">
+                        <option value="person1">Person 1</option>
+                        <option value="person2">Person 2</option>
+                    </select>
+                </div>
+                <div id="treatments-list" class="treatments-grid"></div>
+                <div id="selected-treatments-summary" style="display: none;"></div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="section">
+                <h3 class="section-title">2. Select Date</h3>
+                <input type="date" id="booking-date">
+                <p class="info-text">Monday - Saturday: 08:00 - 20:00 | Sunday: 08:00 - 13:00</p>
+            </div>
+
+            <!-- Time Slots -->
+            <div class="section">
+                <h3 class="section-title">3. Select Time Slot</h3>
+                <p id="slot-info" class="info-text"></p>
+                <div id="time-slots" class="time-slots-grid"></div>
+            </div>
+
+            <!-- Customer Info -->
+                        <!-- Customer Info -->
+            <div class="section">
+                <h3 class="section-title">4. Your Details</h3>
+                <form id="booking-form">
+                    <input type="text" id="customer-name" placeholder="Full Name" required>
+                    <input type="email" id="customer-email" placeholder="Email Address" required>
+                    <input type="tel" id="customer-phone" placeholder="Phone Number" required>
+                    <div>
+                        <label for="group-size" style="display: block; margin-bottom: 8px; color: #666;">Number of people in group:</label>
+                        <input type="number" id="group-size" min="1" value="1" required style="width: 100%;">
+                    </div>
+                    <textarea id="customer-notes" placeholder="Special requests or guest names (optional)"></textarea>
+                    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                </form>
+            </div>
+
+            <!-- Upcoming Bookings -->
+            <div class="section">
+                <h3 class="section-title">Upcoming Bookings</h3>
+                <div id="bookings-list" class="bookings-list"></div>
+            </div>
+        </section>
+
+        <!-- ADMIN PANEL -->
+        <section id="admin-page" class="page">
+            <h2 class="page-title">Admin Panel</h2>
+            <p class="page-subtitle">Manage treatments, block time, and view bookings</p>
+
+            <!-- Add Treatment -->
+            <div class="section">
+                <h3 class="section-title">Add Treatment</h3>
+                <form id="add-treatment-form">
+                    <input type="text" id="treatment-name" placeholder="Treatment Name" required>
+                    <input type="number" id="treatment-duration" placeholder="Duration (minutes)" min="30" value="60" required>
+                    <input type="number" id="treatment-price" placeholder="Price (R)" required>
+                    <textarea id="treatment-description" placeholder="Description"></textarea>
+                    <input type="text" id="treatment-therapist" placeholder="Therapist Name">
+                    <input type="number" id="treatment-commission" placeholder="Commission % (0-100)" min="0" max="100">
+                    <button type="submit" class="btn btn-primary">Add Treatment</button>
+                </form>
+            </div>
+
+            <!-- Manage Treatments -->
+            <div class="section">
+                <h3 class="section-title">Manage Treatments</h3>
+                <div id="admin-treatments"></div>
+            </div>
+
+            <!-- Block Time -->
+            <div class="section">
+                <h3 class="section-title">Block Time Slots</h3>
+                <form id="block-slot-form">
+                    <input type="date" id="block-date" required>
+                    <input type="time" id="block-start-time" required>
+                    <input type="time" id="block-end-time" required>
+                    <input type="text" id="block-reason" placeholder="Reason (e.g., Lunch Break)">
+                    <button type="submit" class="btn btn-primary">Block Slots</button>
+                </form>
+                <div id="blocked-slots-list" style="margin-top: 25px;"></div>
+            </div>
+
+            <!-- All Bookings -->
+            <div class="section">
+                <h3 class="section-title">All Bookings</h3>
+                <div id="admin-bookings" class="bookings-list"></div>
+            </div>
+
+            <!-- Export Data -->
+            <div class="section">
+                <h3 class="section-title">Manage Data</h3>
+                <button class="btn btn-secondary" onclick="exportToJSON()" style="margin-right: 10px;">Export Data</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()" style="margin-right: 10px;">Import Data</button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importFromJSON(event)">
+                <button class="btn btn-secondary" onclick="if(confirm('Delete all data?')) clearAllData()">Clear All Data</button>
+            </div>
+        </section>
+
+        <!-- THERAPIST VIEW -->
+        <section id="therapist-page" class="page">
+            <h2 class="page-title">Therapist Schedule</h2>
+            <p class="page-subtitle">View your appointments and earnings</p>
+
+            <!-- Therapist Selector -->
+            <div class="section">
+                <h3 class="section-title">Select Therapist</h3>
+                <select id="therapist-selector" onchange="loadTherapistData()">
+                    <option value="">Choose a therapist...</option>
+                </select>
+            </div>
+
+            <!-- Schedule View -->
+            <div id="therapist-schedule" style="display: none;">
+                <div class="section">
+                    <h3 class="section-title">Today's Schedule</h3>
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-secondary" onclick="previousDay()" style="margin-right: 10px;">← Previous</button>
+                        <input type="date" id="therapist-date" style="max-width: 200px;">
+                        <button class="btn btn-secondary" onclick="nextDay()" style="margin-left: 10px;">Next →</button>
+                    </div>
+                    <div id="therapist-bookings" class="bookings-list"></div>
+                </div>
+
+                <!-- Monthly Earnings -->
+                <div class="section">
+                    <h3 class="section-title">Monthly Earnings</h3>
+                    <div class="therapist-earnings">
+                        <div class="earning-card">
+                            <div class="earning-label">Total Bookings</div>
+                            <div class="earning-value" id="total-bookings">0</div>
+                        </div>
+                        <div class="earning-card">
+                            <div class="earning-label">Commission Rate</div>
+                            <div class="earning-value" id="commission-rate">0%</div>
+                        </div>
+                        <div class="earning-card">
+                            <div class="earning-label">Total Revenue</div>
+                            <div class="earning-value" id="total-revenue">R0</div>
+                        </div>
+                        <div class="earning-card" style="border-left-color: #c41e3a;">
+                            <div class="earning-label">Your Earnings</div>
+                            <div class="earning-value" id="therapist-earnings" style="color: #c41e3a;">R0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <h2>Booking Confirmed</h2>
+            <div id="confirmation-details"></div>
+            <button onclick="closeModal()" class="btn btn-primary" style="width: 100%; margin-top: 25px;">Close</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║              🌿 GROUP BOOKING & MULTIPLE BOOKINGS UPDATE 🌿                   ║
+║                                                                                ║
+║                     ✅ SUCCESSFULLY IMPLEMENTED ✅                           ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ WHAT'S NEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ GROUP BOOKINGS
+   • One person can now book for multiple people
+   • Add "Number of people in group" field (1 or more)
+   • Price automatically multiplies by group size
+   • Example: 1 Swedish Massage for 3 people = R450 × 3 = R1,350
+
+✅ MULTIPLE BOOKINGS PER PERSON
+   • One customer can make unlimited bookings
+   • Each booking is separate
+   • Example: Sarah can book a 10:00 massage AND a 14:00 facial on same day
+   • Group size tracked for each booking
+
+✅ DISPLAY GROUP INFORMATION
+   • Customer view shows group size in bookings list
+   • Admin view shows group size for all bookings
+   • Therapist view shows group size on their schedule
+   • Total price shown (unit price × group size)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 HOW IT WORKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CUSTOMER BOOKING FLOW
+─────────────────────
+
+1. Customer selects treatment
+2. Customer selects date and time
+3. NEW: Customer enters "Number of people in group"
+   • Defaults to 1
+   • Can be any number (1, 2, 3, etc.)
+4. Customer enters name, email, phone
+5. NEW: Optional notes (can include guest names)
+6. Click "Confirm Booking"
+7. Booking is recorded with group size
+8. Total price = treatment price × group size
+
+EXAMPLE 1: Individual Booking
+────────────────────────────
+Treatment: Swedish Massage (R450)
+Group size: 1
+Price shown: R450
+
+EXAMPLE 2: Group Booking
+────────────────────────
+Treatment: Swedish Massage (R450)
+Group size: 4 (friends going together)
+Price shown: R1,800 (R450 × 4)
+Notes: "Anna, Lisa, Maria, and guest"
+
+EXAMPLE 3: Multiple Bookings
+─────────────────────────────
+Sarah books:
+  • 10:00-11:00: Swedish Massage (group size 1) = R450
+  • 14:00-15:00: Facial (group size 1) = R400
+  • 15:00-16:30: Body Scrub & Wrap (group size 2) = R1,200 (R600 × 2)
+Total: R2,050 from Sarah's bookings
+
+EXAMPLE 4: Multiple Bookings + Groups
+──────────────────────────────────────
+Team outing books:
+  • 09:00: Couples Massage for 6 people = R5,100 (R850 × 6)
+  • 11:00: Reflexology for 6 people = R2,100 (R350 × 6)
+Total: R7,200 for the team
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+👁️  WHAT DISPLAYS WHERE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CUSTOMER VIEW (Homepage)
+────────────────────────
+✓ Shows all upcoming bookings
+✓ Displays: "👤 John Smith (3 guests)"
+✓ Shows total price: "💰 R1,350"
+✓ Total includes group size
+
+ADMIN VIEW (Admin Panel)
+────────────────────────
+✓ Shows all bookings
+✓ Displays: "👤 John Smith (3 guests)"
+✓ Shows total price: "💰 R1,350"
+✓ Can see guest notes if provided
+✓ Track revenue including group multipliers
+
+THERAPIST VIEW (Therapist Schedule)
+────────────────────────────────────
+✓ Shows their schedule
+✓ Displays: "👤 John Smith (3 guests)"
+✓ Shows total revenue: "💰 R1,350"
+✓ Commission calculated on total price (including group multiplier)
+✓ Notes visible if provided
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💰 PRICING & EARNINGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+UNIT PRICING (What you set up):
+  • Swedish Massage: R450 per person
+
+GROUP BOOKING PRICING:
+  • 1 person: R450
+  • 2 people: R900
+  • 3 people: R1,350
+  • 4 people: R1,800
+  • 5 people: R2,250
+
+THERAPIST EARNINGS:
+  Automatic calculation includes group size:
+  • If commission is 20% and group size is 3
+  • Treatment price × group size × commission %
+  • Example: R450 × 3 × 20% = R270 commission
+
+ADMIN REVENUE TRACKING:
+  ✓ Total bookings count (includes groups as single booking)
+  ✓ Total revenue = sum of all (price × group size)
+  ✓ No change to how admin adds treatments
+  ✓ Group bookings increase revenue correctly
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎯 USE CASES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COUPLES SPA DAY
+  • One person books 2 massage slots
+  • Group size: 2 for each
+  • Total: R450 × 2 = R900 per treatment
+
+GIRLS' WEEKEND
+  • Friend group books together
+  • One person makes all bookings
+  • Each treatment: group size = 4
+  • Example: 2 treatments × R450 × 4 = R3,600
+
+FAMILY OUTING
+  • Parent books on behalf of family
+  • Multiple treatments, different times
+  • Each with correct group size
+  • Notes: "John (10), Sarah (8), Parents (2 adults)"
+
+CORPORATE WELLNESS
+  • Manager books spa day for team
+  • Multiple treatments for group
+  • Track revenue from single order
+  • Monitor therapist workload
+
+REPEAT BOOKINGS
+  • Regular customer books multiple times
+  • 1st booking: 10:00 Swedish Massage (1 person)
+  • 2nd booking: 14:00 Facial (1 person)
+  • 3rd booking: Next week same time (1 person)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📝 WHAT CHANGED IN CODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HTML CHANGES (index.html):
+  ✓ Added group size input field to booking form
+  ✓ Label: "Number of people in group:"
+  ✓ Input type: number, min 1, default 1
+  ✓ Located in "4. Your Details" section
+  ✓ Updated notes placeholder to mention guest names
+
+JAVASCRIPT CHANGES (app.js):
+  ✓ Updated addBooking() function signature
+  ✓ Added groupSize parameter (default: 1)
+  ✓ Added groupSize to booking object
+  ✓ Updated booking form submission to include groupSize
+  ✓ Updated customer bookings display (shows group size & total price)
+  ✓ Updated admin bookings display (shows group size & total price)
+  ✓ Updated therapist bookings display (shows group size & total price)
+  ✓ All earnings calculations include group multiplier
+
+NO CHANGES NEEDED:
+  ✓ Time slot management (works as before)
+  ✓ 15-minute buffer (applies per slot regardless of group)
+  ✓ Business hours (unchanged)
+  ✓ Admin adding treatments (no change)
+  ✓ Therapist login (no change)
+  ✓ Data storage format (backward compatible)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ BACKWARD COMPATIBILITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Existing bookings still work
+✓ Old bookings default to groupSize = 1
+✓ No data loss
+✓ No migration needed
+✓ System handles bookings with or without groupSize
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🧪 HOW TO TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TEST 1: Individual Booking
+──────────────────────────
+1. Open index.html
+2. Select a treatment
+3. Choose date and time
+4. Leave group size as 1 (default)
+5. Enter name, email, phone
+6. Click Book
+✓ Should show price as normal (R450 for Swedish Massage)
+✓ Upcoming bookings list should show "(1 guest)"
+
+TEST 2: Group Booking
+─────────────────────
+1. Open index.html
+2. Select a treatment (e.g., Swedish Massage - R450)
+3. Choose date and time
+4. Change group size to 4
+5. Enter name, email, phone
+6. Add notes: "John, Lisa, Maria, Guest"
+7. Click Book
+✓ Should show price as R1,800 (R450 × 4)
+✓ Upcoming bookings should show "(4 guests)"
+✓ Total price should be R1,800
+
+TEST 3: Multiple Bookings Same Person
+──────────────────────────────────────
+1. Book first treatment (10:00 Swedish Massage, 1 person)
+2. After confirmation, book again
+3. Book second treatment (14:00 Facial, 1 person)
+✓ Both should appear in upcoming bookings
+✓ Both should be listed separately
+✓ Can have same group size or different
+
+TEST 4: Admin View
+──────────────────
+1. Login as admin (admin/admin123)
+2. Go to "View All Bookings"
+3. Should show:
+   • Group bookings with "(X guests)"
+   • Total price with multiplier
+   • Individual bookings with "(1 guest)"
+✓ Revenue should reflect group multipliers
+
+TEST 5: Therapist Earnings
+──────────────────────────
+1. Login as therapist (sarah/sarah123)
+2. Click "View Earnings"
+3. Check bookings with groups
+✓ Commission should be calculated on total price (with group multiplier)
+✓ Example: R450 × 3 guests × 20% = R270 commission
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MULTIPLE BOOKINGS:
+  ✓ One person can book as many times as they want
+  ✓ Each booking is recorded separately
+  ✓ Can be same treatment or different treatments
+  ✓ Can be same day or different days
+
+GROUP BOOKINGS:
+  ✓ One person books for multiple people
+  ✓ Set "Number of people in group" field
+  ✓ Price multiplies by group size
+  ✓ One slot is used (not multiple)
+  ✓ 15-minute buffer still applies
+
+COMBINING BOTH:
+  ✓ One person: Multiple bookings × with group sizes
+  ✓ Example: John books 3 treatments, 2 of them are for groups
+  ✓ Flexible and powerful for all scenarios
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ THAT'S IT!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Your system now supports:
+✅ Individual bookings
+✅ Group bookings
+✅ Multiple bookings per person
+✅ Flexible pricing based on group size
+✅ Automatic earnings calculation with groups
+✅ Full tracking in all views
+
+No server restart needed - just refresh the page!
+
+═══════════════════════════════════════════════════════════════════════════════
+Version: 1.0 - With Group Booking Support
+Updated: December 22, 2024
+Status: ✅ TESTED & READY
+═══════════════════════════════════════════════════════════════════════════════

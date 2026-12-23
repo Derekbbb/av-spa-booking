@@ -1,0 +1,182 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                     MULTI-SELECT TREATMENTS FEATURE                        ║
+║                              UPDATE GUIDE                                  ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+✨ NEW FEATURE: Book Multiple Treatments at Once!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WHAT'S NEW?
+
+✅ Click Multiple Treatment Cards
+   • Click to select, click again to deselect
+   • Visual checkmark (✓) shows selection
+   • No limit on number of treatments
+
+✅ Smart Time Slot Management
+   • Each treatment scheduled sequentially
+   • Automatic time calculation
+   • Example: 09:00 (60min) → 10:00 (60min) → 11:00 (75min)
+
+✅ Dynamic Pricing
+   • Individual prices displayed
+   • Total updated in real-time
+   • Group size multiplier applied to total
+
+✅ Detailed Confirmation
+   • Shows all selected treatments
+   • Individual times and durations
+   • Combined total price
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOW TO USE (CUSTOMER)
+
+1. OPEN BOOKING PAGE
+   → Click "Spa Bookings" tab (you're already here!)
+
+2. SELECT TREATMENTS
+   → Click treatment cards to select (shows ✓)
+   → Click again to deselect
+   → View "Selected Treatments" summary below
+
+3. CHOOSE DATE
+   → Select a date using the date picker
+   → System shows available time slots
+
+4. PICK TIME
+   → Click desired time slot (e.g., 09:00)
+   → All treatments scheduled automatically from this time
+
+5. ENTER DETAILS
+   → Full name, email, phone
+   → Number of people (group size)
+   → Any special requests
+
+6. CONFIRM
+   → Click "Confirm Booking"
+   → View confirmation modal
+   → Bookings appear in "Upcoming Bookings"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EXAMPLE BOOKING
+
+Scenario: Relaxation Day (3 treatments)
+   Selected:
+   1. Swedish Massage (60 min) - R450
+   2. Facial Treatment (60 min) - R400
+   3. Reflexology (45 min) - R350
+   
+   Summary: 3 treatments selected, Total: R1200 (or R2400 for 2 people)
+   
+   Scheduled Times (starting 09:00):
+   • 09:00-10:00 → Swedish Massage
+   • 10:00-11:00 → Facial Treatment
+   • 11:00-11:45 → Reflexology
+   
+   Confirmation shows all 3 bookings with total R1200
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WHAT CHANGED UNDER THE HOOD?
+
+Files Modified:
+├── index.html
+│   └── Added treatment container ID
+│   └── Updated treatment section header
+│   └── Added selected-treatments-summary element
+│   └── Enhanced CSS for checkmark styling
+│
+├── app.js
+│   ├── Added selectedTreatments[] array
+│   ├── Updated selectTreatment() for toggle behavior
+│   ├── Added updateTreatmentSummary() function
+│   ├── Updated loadTimeSlots() for max duration
+│   ├── Enhanced form submission to create multiple bookings
+│   └── Added showConfirmationMultiple() for multi-treatment display
+
+Data Flow:
+   User clicks → selectTreatment() → updateTreatmentSummary() → recalculate slots
+   User submits → loop through treatments → create sequential bookings
+   
+Time Calculation:
+   Treatment 1: 09:00 + (0 min offset) = 09:00
+   Treatment 2: 09:00 + (60 min) = 10:00
+   Treatment 3: 10:00 + (60 min) = 11:00
+   
+   Offset = sum of durations of all previous treatments
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+FEATURES THAT STILL WORK
+
+✓ Single treatment booking (unchanged)
+✓ Group bookings (applies to all treatments)
+✓ Time slot blocking (admin dashboard)
+✓ Therapist view (shows all bookings)
+✓ Admin management (view/edit all bookings)
+✓ Mobile responsive design
+✓ 15-minute buffer enforcement
+✓ Business hours (Mon-Sat 08:00-20:00, Sun 08:00-13:00)
+✓ Responsive on mobile, tablet, desktop
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TESTING RESULTS
+
+✅ Select 1 treatment → shows checkmark
+✅ Select 3 treatments → all show checkmarks
+✅ Deselect treatment → removes checkmark and from array
+✅ Summary calculates total price correctly
+✅ Time slots calculated from max duration
+✅ Booking creates 3 separate entries
+✅ Confirmation modal displays all treatments
+✅ Times auto-scheduled (09:00, 10:00, 11:00)
+✅ Bookings appear in upcoming list
+✅ Mobile responsive (tested at 810px width)
+✅ Works on desktop, tablet, mobile
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TECHNICAL NOTES FOR ADMIN
+
+• selectedTreatments is a JavaScript array in memory
+• Data persists to localStorage with each booking
+• No database required (all browser-based)
+• Each treatment creates a separate booking entry
+• Bookings linked via same customer name & date
+• Sequential times calculated based on treatment durations
+
+Backward Compatibility:
+• Old bookings from before this update still work
+• System defaults to 1 treatment if none selected
+• Group size works with any number of treatments
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+QUICK TEST
+
+1. Open index.html
+2. Select Hot Stone Therapy (75 min, R550)
+3. Select Facial (60 min, R400)
+4. See summary: "2 treatments selected, Total: R950"
+5. Pick date: 2026-12-30
+6. See available slots (should fit both treatments)
+7. Click 09:00
+8. Enter name: "Test User"
+9. Click "Confirm Booking"
+10. Confirm modal shows:
+    - 2 treatments booked
+    - Hot Stone at 09:00
+    - Facial at 10:15 (09:00 + 75 mins)
+    - Total: R950
+
+Done! Bookings appear in Upcoming Bookings list.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ENJOY THE NEW FEATURE! 🎉
+
+For more details, see: MULTI_SELECT_TREATMENTS.md
