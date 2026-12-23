@@ -1,6 +1,6 @@
 {
   "name": "av-spa-booking",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "African Vineyard Spa Booking System",
   "main": "server.js",
   "scripts": {
