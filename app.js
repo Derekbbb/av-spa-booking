@@ -380,53 +380,68 @@ function initializePeopleSelectors() {
 
 // ===== HANDLER FUNCTIONS =====
 function handlePerson1Click() {
-    console.log('👤 1 Person button clicked');
-    system.numberOfPeople = 1;
-    system.person1Treatments = [];
-    system.person2Treatments = [];
-    system.currentPersonSelecting = 'person1';
-    
-    document.getElementById('people-1-btn').classList.add('active');
-    document.getElementById('people-2-btn').classList.remove('active');
-    document.getElementById('names-container').style.display = 'none';
-    document.getElementById('person-selector').style.display = 'none';
-    document.getElementById('customer-name').style.display = 'block';
-    
-    system.selectedTreatments = [];
-    loadTreatments();
-    updateTreatmentSummary();
+    try {
+        console.log('👤 1 Person button clicked');
+        system.numberOfPeople = 1;
+        system.person1Treatments = [];
+        system.person2Treatments = [];
+        system.currentPersonSelecting = 'person1';
+        
+        document.getElementById('people-1-btn').classList.add('active');
+        document.getElementById('people-2-btn').classList.remove('active');
+        document.getElementById('names-container').style.display = 'none';
+        document.getElementById('person-selector').style.display = 'none';
+        document.getElementById('customer-name').style.display = 'block';
+        
+        system.selectedTreatments = [];
+        loadTreatments();
+        updateTreatmentSummary();
+    } catch (error) {
+        console.error('❌ ERROR in handlePerson1Click:', error);
+        console.error('  Stack:', error.stack);
+    }
 }
 
 function handlePerson2Click() {
-    console.log('👥 2 People button clicked - HANDLER');
-    const namesContainer = document.getElementById('names-container');
-    console.log('namesContainer element:', namesContainer);
-    console.log('Current display before change:', namesContainer ? namesContainer.style.display : 'element not found');
-    
-    if (!namesContainer) {
-        console.error('❌ ERROR: names-container element NOT FOUND in DOM!');
-        return;
+    try {
+        console.log('👥 2 People button clicked - HANDLER');
+        const namesContainer = document.getElementById('names-container');
+        console.log('namesContainer element:', namesContainer);
+        console.log('Current display before change:', namesContainer ? namesContainer.style.display : 'element not found');
+        
+        if (!namesContainer) {
+            console.error('❌ ERROR: names-container element NOT FOUND in DOM!');
+            return;
+        }
+        
+        system.numberOfPeople = 2;
+        system.person1Treatments = [];
+        system.person2Treatments = [];
+        system.currentPersonSelecting = 'person1';
+        
+        document.getElementById('people-1-btn').classList.remove('active');
+        document.getElementById('people-2-btn').classList.add('active');
+        
+        console.log('Before display change - element exists:', !!namesContainer);
+        namesContainer.style.display = 'block';
+        console.log('After setting to block:', namesContainer.style.display);
+        console.log('Computed display:', window.getComputedStyle(namesContainer).display);
+        
+        document.getElementById('person-selector').style.display = 'block';
+        document.getElementById('customer-name').style.display = 'none';
+        
+        system.selectedTreatments = [];
+        console.log('About to call loadTreatments()...');
+        loadTreatments();
+        console.log('loadTreatments() completed');
+        console.log('About to call updateTreatmentSummary()...');
+        updateTreatmentSummary();
+        console.log('updateTreatmentSummary() completed');
+        console.log('✅ Handler completed successfully');
+    } catch (error) {
+        console.error('❌ ERROR in handlePerson2Click:', error);
+        console.error('  Stack:', error.stack);
     }
-    
-    system.numberOfPeople = 2;
-    system.person1Treatments = [];
-    system.person2Treatments = [];
-    system.currentPersonSelecting = 'person1';
-    
-    document.getElementById('people-1-btn').classList.remove('active');
-    document.getElementById('people-2-btn').classList.add('active');
-    
-    console.log('Before display change - element exists:', !!namesContainer);
-    namesContainer.style.display = 'block';
-    console.log('After setting to block:', namesContainer.style.display);
-    console.log('Computed display:', window.getComputedStyle(namesContainer).display);
-    
-    document.getElementById('person-selector').style.display = 'block';
-    document.getElementById('customer-name').style.display = 'none';
-    
-    system.selectedTreatments = [];
-    loadTreatments();
-    updateTreatmentSummary();
 }
 
 // Update person dropdown labels when names change
