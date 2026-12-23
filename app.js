@@ -1,4 +1,5 @@
 // ===== DEFAULT TREATMENTS DATA =====
+// Last updated: 2026-12-23 07:21 - Event listener fixes deployed
 const DEFAULT_TREATMENTS = [
     // Individual Massages
     { id: 1, name: "Hand and Arm Massage", duration: 30, price: 350, therapist: "Available", category: "Massages" },
