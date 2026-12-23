@@ -327,46 +327,67 @@ function showPage(pageName) {
 }
 
 // ===== PEOPLE SELECTION =====
-document.getElementById('people-1-btn').addEventListener('click', () => {
-    system.numberOfPeople = 1;
-    system.person1Treatments = [];
-    system.person2Treatments = [];
-    system.currentPersonSelecting = 'person1';
+function initializePeopleSelectors() {
+    const people1Btn = document.getElementById('people-1-btn');
+    const people2Btn = document.getElementById('people-2-btn');
+    const currentPersonSelect = document.getElementById('current-person-select');
+    const person1NameInput = document.getElementById('person1-name');
+    const person2NameInput = document.getElementById('person2-name');
     
-    document.getElementById('people-1-btn').classList.add('active');
-    document.getElementById('people-2-btn').classList.remove('active');
-    document.getElementById('names-container').style.display = 'none';
-    document.getElementById('person-selector').style.display = 'none';
-    document.getElementById('customer-name').style.display = 'block';
+    if (people1Btn) {
+        people1Btn.addEventListener('click', () => {
+            system.numberOfPeople = 1;
+            system.person1Treatments = [];
+            system.person2Treatments = [];
+            system.currentPersonSelecting = 'person1';
+            
+            document.getElementById('people-1-btn').classList.add('active');
+            document.getElementById('people-2-btn').classList.remove('active');
+            document.getElementById('names-container').style.display = 'none';
+            document.getElementById('person-selector').style.display = 'none';
+            document.getElementById('customer-name').style.display = 'block';
+            
+            system.selectedTreatments = [];
+            loadTreatments();
+            updateTreatmentSummary();
+        });
+    }
     
-    system.selectedTreatments = [];
-    loadTreatments();
-    updateTreatmentSummary();
-});
-
-document.getElementById('people-2-btn').addEventListener('click', () => {
-    system.numberOfPeople = 2;
-    system.person1Treatments = [];
-    system.person2Treatments = [];
-    system.currentPersonSelecting = 'person1';
+    if (people2Btn) {
+        people2Btn.addEventListener('click', () => {
+            system.numberOfPeople = 2;
+            system.person1Treatments = [];
+            system.person2Treatments = [];
+            system.currentPersonSelecting = 'person1';
+            
+            document.getElementById('people-1-btn').classList.remove('active');
+            document.getElementById('people-2-btn').classList.add('active');
+            document.getElementById('names-container').style.display = 'block';
+            document.getElementById('person-selector').style.display = 'block';
+            document.getElementById('customer-name').style.display = 'none';
+            
+            system.selectedTreatments = [];
+            loadTreatments();
+            updateTreatmentSummary();
+        });
+    }
     
-    document.getElementById('people-1-btn').classList.remove('active');
-    document.getElementById('people-2-btn').classList.add('active');
-    document.getElementById('names-container').style.display = 'block';
-    document.getElementById('person-selector').style.display = 'block';
-    document.getElementById('customer-name').style.display = 'none';
+    if (currentPersonSelect) {
+        currentPersonSelect.addEventListener('change', (e) => {
+            system.currentPersonSelecting = e.target.value;
+            system.selectedTreatments = system.currentPersonSelecting === 'person1' ? system.person1Treatments : system.person2Treatments;
+            loadTreatments();
+            updateTreatmentSummary();
+        });
+    }
     
-    system.selectedTreatments = [];
-    loadTreatments();
-    updateTreatmentSummary();
-});
-
-document.getElementById('current-person-select').addEventListener('change', (e) => {
-    system.currentPersonSelecting = e.target.value;
-    system.selectedTreatments = system.currentPersonSelecting === 'person1' ? system.person1Treatments : system.person2Treatments;
-    loadTreatments();
-    updateTreatmentSummary();
-});
+    if (person1NameInput) {
+        person1NameInput.addEventListener('input', updatePersonDropdownLabels);
+    }
+    if (person2NameInput) {
+        person2NameInput.addEventListener('input', updatePersonDropdownLabels);
+    }
+}
 
 // Update person dropdown labels when names change
 function updatePersonDropdownLabels() {
@@ -374,13 +395,9 @@ function updatePersonDropdownLabels() {
     const person2Name = document.getElementById('person2-name').value.trim() || 'Person 2';
     
     const options = document.getElementById('current-person-select').options;
-    options[0].text = person1Name;
-    options[1].text = person2Name;
+    if (options && options[0]) options[0].text = person1Name;
+    if (options && options[1]) options[1].text = person2Name;
 }
-
-// Add event listeners to name inputs
-document.getElementById('person1-name').addEventListener('input', updatePersonDropdownLabels);
-document.getElementById('person2-name').addEventListener('input', updatePersonDropdownLabels);
 
 // ===== BOOKING PAGE =====
 function loadTreatments() {
@@ -550,94 +567,46 @@ function selectTime(time, btn) {
     system.selectedTime = time;
 }
 
-document.getElementById('booking-form').addEventListener('submit', (e) => {
-    e.preventDefault();
+function initializeBookingForm() {
+    const bookingForm = document.getElementById('booking-form');
+    if (!bookingForm) return;
+    bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
 
-    // Validation depends on number of people
-    if (system.numberOfPeople === 1) {
-        if (system.selectedTreatments.length === 0 || !system.selectedDate || !system.selectedTime) {
-            alert('Please select at least one treatment, a date, and a time');
-            return;
-        }
-    } else {
-        // 2 people mode
-        if ((system.person1Treatments.length === 0 && system.person2Treatments.length === 0) || 
-            !system.selectedDate || !system.selectedTime) {
-            alert('Please select at least one treatment for each person, a date, and a time');
-            return;
-        }
-        if (!document.getElementById('person1-name').value || !document.getElementById('person2-name').value) {
-            alert('Please enter names for both people');
-            return;
-        }
-    }
-
-    const email = document.getElementById('customer-email').value;
-    const phone = document.getElementById('customer-phone').value;
-    const notes = document.getElementById('customer-notes').value;
-
-    const bookings = [];
-
-    if (system.numberOfPeople === 1) {
-        // Single person booking
-        const name = document.getElementById('customer-name').value;
-        const groupSize = document.getElementById('group-size').value;
-
-        system.selectedTreatments.forEach((treatment, index) => {
-            let timeOffset = 0;
-            for (let i = 0; i < index; i++) {
-                timeOffset += system.selectedTreatments[i].duration;
+        // Validation depends on number of people
+        if (system.numberOfPeople === 1) {
+            if (system.selectedTreatments.length === 0 || !system.selectedDate || !system.selectedTime) {
+                alert('Please select at least one treatment, a date, and a time');
+                return;
             }
-            
-            const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-            const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-            const hours = Math.floor(treatmentStartMinutes / 60);
-            const mins = treatmentStartMinutes % 60;
-            const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-            
-            const booking = system.addBooking(
-                treatment,
-                system.selectedDate,
-                treatmentTime,
-                name,
-                email,
-                phone,
-                notes + (system.selectedTreatments.length > 1 ? ` [Treatment ${index + 1} of ${system.selectedTreatments.length}]` : ''),
-                groupSize
-            );
-            bookings.push(booking);
-        });
-    } else {
-        // Two people booking
-        const person1Name = document.getElementById('person1-name').value;
-        const person2Name = document.getElementById('person2-name').value;
+        } else {
+            // 2 people mode
+            if ((system.person1Treatments.length === 0 && system.person2Treatments.length === 0) || 
+                !system.selectedDate || !system.selectedTime) {
+                alert('Please select at least one treatment for each person, a date, and a time');
+                return;
+            }
+            if (!document.getElementById('person1-name').value || !document.getElementById('person2-name').value) {
+                alert('Please enter names for both people');
+                return;
+            }
+        }
 
-        // Check if both people have Couples Massage
-        const p1HasCouples = system.person1Treatments.some(t => t.name === 'Couples Massage');
-        const p2HasCouples = system.person2Treatments.some(t => t.name === 'Couples Massage');
+        const email = document.getElementById('customer-email').value;
+        const phone = document.getElementById('customer-phone').value;
+        const notes = document.getElementById('customer-notes').value;
 
-        if (p1HasCouples && p2HasCouples) {
-            // If both select couples massage, they book together
-            const couplesTreatment = system.person1Treatments.find(t => t.name === 'Couples Massage');
-            
-            const booking = system.addBooking(
-                couplesTreatment,
-                system.selectedDate,
-                system.selectedTime,
-                `${person1Name} & ${person2Name}`,
-                email,
-                phone,
-                notes + ` [Couples Massage - ${person1Name} & ${person2Name}]`,
-                1
-            );
-            bookings.push(booking);
+        const bookings = [];
 
-            // Add other treatments for person 1
-            system.person1Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
-                const couplesDuration = couplesTreatment.duration;
-                let timeOffset = couplesDuration;
+        if (system.numberOfPeople === 1) {
+            // Single person booking
+            const name = document.getElementById('customer-name').value;
+            const groupSize = document.getElementById('group-size').value;
+
+            system.selectedTreatments.forEach((treatment, index) => {
+                let timeOffset = 0;
                 for (let i = 0; i < index; i++) {
-                    timeOffset += system.person1Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
+                    timeOffset += system.selectedTreatments[i].duration;
                 }
                 
                 const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
@@ -650,116 +619,168 @@ document.getElementById('booking-form').addEventListener('submit', (e) => {
                     treatment,
                     system.selectedDate,
                     treatmentTime,
-                    person1Name,
+                    name,
                     email,
                     phone,
-                    notes,
-                    1
-                );
-                bookings.push(booking);
-            });
-
-            // Add other treatments for person 2
-            system.person2Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
-                const couplesDuration = couplesTreatment.duration;
-                let timeOffset = couplesDuration;
-                for (let i = 0; i < index; i++) {
-                    timeOffset += system.person2Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
-                }
-                
-                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                const hours = Math.floor(treatmentStartMinutes / 60);
-                const mins = treatmentStartMinutes % 60;
-                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                
-                const booking = system.addBooking(
-                    treatment,
-                    system.selectedDate,
-                    treatmentTime,
-                    person2Name,
-                    email,
-                    phone,
-                    notes,
-                    1
+                    notes + (system.selectedTreatments.length > 1 ? ` [Treatment ${index + 1} of ${system.selectedTreatments.length}]` : ''),
+                    groupSize
                 );
                 bookings.push(booking);
             });
         } else {
-            // Different treatments - book separately
-            system.person1Treatments.forEach((treatment, index) => {
-                let timeOffset = 0;
-                for (let i = 0; i < index; i++) {
-                    timeOffset += system.person1Treatments[i].duration;
-                }
-                
-                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                const hours = Math.floor(treatmentStartMinutes / 60);
-                const mins = treatmentStartMinutes % 60;
-                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                
-                const booking = system.addBooking(
-                    treatment,
-                    system.selectedDate,
-                    treatmentTime,
-                    person1Name,
-                    email,
-                    phone,
-                    notes,
-                    1
-                );
-                bookings.push(booking);
-            });
+            // Two people booking
+            const person1Name = document.getElementById('person1-name').value;
+            const person2Name = document.getElementById('person2-name').value;
 
-            system.person2Treatments.forEach((treatment, index) => {
-                let timeOffset = 0;
-                for (let i = 0; i < index; i++) {
-                    timeOffset += system.person2Treatments[i].duration;
-                }
-                
-                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                const hours = Math.floor(treatmentStartMinutes / 60);
-                const mins = treatmentStartMinutes % 60;
-                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+            // Check if both people have Couples Massage
+            const p1HasCouples = system.person1Treatments.some(t => t.name === 'Couples Massage');
+            const p2HasCouples = system.person2Treatments.some(t => t.name === 'Couples Massage');
+
+            if (p1HasCouples && p2HasCouples) {
+                // If both select couples massage, they book together
+                const couplesTreatment = system.person1Treatments.find(t => t.name === 'Couples Massage');
                 
                 const booking = system.addBooking(
-                    treatment,
+                    couplesTreatment,
                     system.selectedDate,
-                    treatmentTime,
-                    person2Name,
+                    system.selectedTime,
+                    `${person1Name} & ${person2Name}`,
                     email,
                     phone,
-                    notes,
+                    notes + ` [Couples Massage - ${person1Name} & ${person2Name}]`,
                     1
                 );
                 bookings.push(booking);
-            });
+
+                // Add other treatments for person 1
+                system.person1Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
+                    const couplesDuration = couplesTreatment.duration;
+                    let timeOffset = couplesDuration;
+                    for (let i = 0; i < index; i++) {
+                        timeOffset += system.person1Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
+                    }
+                    
+                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                    const hours = Math.floor(treatmentStartMinutes / 60);
+                    const mins = treatmentStartMinutes % 60;
+                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                    
+                    const booking = system.addBooking(
+                        treatment,
+                        system.selectedDate,
+                        treatmentTime,
+                        person1Name,
+                        email,
+                        phone,
+                        notes,
+                        1
+                    );
+                    bookings.push(booking);
+                });
+
+                // Add other treatments for person 2
+                system.person2Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
+                    const couplesDuration = couplesTreatment.duration;
+                    let timeOffset = couplesDuration;
+                    for (let i = 0; i < index; i++) {
+                        timeOffset += system.person2Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
+                    }
+                    
+                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                    const hours = Math.floor(treatmentStartMinutes / 60);
+                    const mins = treatmentStartMinutes % 60;
+                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                    
+                    const booking = system.addBooking(
+                        treatment,
+                        system.selectedDate,
+                        treatmentTime,
+                        person2Name,
+                        email,
+                        phone,
+                        notes,
+                        1
+                    );
+                    bookings.push(booking);
+                });
+            } else {
+                // Different treatments - book separately
+                system.person1Treatments.forEach((treatment, index) => {
+                    let timeOffset = 0;
+                    for (let i = 0; i < index; i++) {
+                        timeOffset += system.person1Treatments[i].duration;
+                    }
+                    
+                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                    const hours = Math.floor(treatmentStartMinutes / 60);
+                    const mins = treatmentStartMinutes % 60;
+                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                    
+                    const booking = system.addBooking(
+                        treatment,
+                        system.selectedDate,
+                        treatmentTime,
+                        person1Name,
+                        email,
+                        phone,
+                        notes,
+                        1
+                    );
+                    bookings.push(booking);
+                });
+
+                system.person2Treatments.forEach((treatment, index) => {
+                    let timeOffset = 0;
+                    for (let i = 0; i < index; i++) {
+                        timeOffset += system.person2Treatments[i].duration;
+                    }
+                    
+                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
+                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                    const hours = Math.floor(treatmentStartMinutes / 60);
+                    const mins = treatmentStartMinutes % 60;
+                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+                    
+                    const booking = system.addBooking(
+                        treatment,
+                        system.selectedDate,
+                        treatmentTime,
+                        person2Name,
+                        email,
+                        phone,
+                        notes,
+                        1
+                    );
+                    bookings.push(booking);
+                });
+            }
         }
-    }
 
-    showConfirmationMultiple(bookings);
-    document.getElementById('booking-form').reset();
-    system.selectedTreatments = [];
-    system.person1Treatments = [];
-    system.person2Treatments = [];
-    system.selectedTreatment = null;
-    system.selectedDate = null;
-    system.selectedTime = null;
-    system.numberOfPeople = 1;
-    system.currentPersonSelecting = 'person1';
-    
-    document.getElementById('people-1-btn').classList.add('active');
-    document.getElementById('people-2-btn').classList.remove('active');
-    document.getElementById('names-container').style.display = 'none';
-    document.getElementById('person-selector').style.display = 'none';
-    document.getElementById('customer-name').style.display = 'block';
-    
-    loadTreatments();
-    loadTimeSlots();
-    loadBookings();
-});
+        showConfirmationMultiple(bookings);
+        document.getElementById('booking-form').reset();
+        system.selectedTreatments = [];
+        system.person1Treatments = [];
+        system.person2Treatments = [];
+        system.selectedTreatment = null;
+        system.selectedDate = null;
+        system.selectedTime = null;
+        system.numberOfPeople = 1;
+        system.currentPersonSelecting = 'person1';
+        
+        document.getElementById('people-1-btn').classList.add('active');
+        document.getElementById('people-2-btn').classList.remove('active');
+        document.getElementById('names-container').style.display = 'none';
+        document.getElementById('person-selector').style.display = 'none';
+        document.getElementById('customer-name').style.display = 'block';
+        
+        loadTreatments();
+        loadTimeSlots();
+        loadBookings();
+    });
+}
 
 function showConfirmation(booking) {
     const details = document.getElementById('confirmation-details');
@@ -1175,6 +1196,8 @@ function nextDay() {
 // Initialize
 window.addEventListener('load', () => {
     initializeDefaultTreatments();
+    initializePeopleSelectors();
+    initializeBookingForm();
     loadTreatments();
     loadBookings();
     loadAdminTreatments();
