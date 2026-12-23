@@ -361,6 +361,10 @@ function initializePeopleSelectors() {
     if (people2Btn) {
         people2Btn.addEventListener('click', () => {
             console.log('👥 2 People button clicked');
+            const namesContainer = document.getElementById('names-container');
+            console.log('namesContainer element:', namesContainer);
+            console.log('Current display before change:', namesContainer ? namesContainer.style.display : 'element not found');
+            
             system.numberOfPeople = 2;
             system.person1Treatments = [];
             system.person2Treatments = [];
@@ -368,7 +372,14 @@ function initializePeopleSelectors() {
             
             document.getElementById('people-1-btn').classList.remove('active');
             document.getElementById('people-2-btn').classList.add('active');
-            document.getElementById('names-container').style.display = 'block';
+            
+            if (namesContainer) {
+                namesContainer.style.display = 'block';
+                console.log('After setting to block:', namesContainer.style.display);
+            } else {
+                console.error('❌ names-container NOT FOUND!');
+            }
+            
             document.getElementById('person-selector').style.display = 'block';
             document.getElementById('customer-name').style.display = 'none';
             
