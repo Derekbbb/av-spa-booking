@@ -1259,9 +1259,16 @@ document.getElementById('block-slot-form').addEventListener('submit', async (e) 
     const endTime = document.getElementById('block-end-time').value;
     const reason = document.getElementById('block-reason').value;
 
+    if (await createBlock(date, startTime, endTime, reason)) {
+        document.getElementById('block-slot-form').reset();
+        alert('✅ Time slot blocked!');
+    }
+});
+
+async function createBlock(date, startTime, endTime, reason) {
     if (startTime >= endTime) {
         alert('End time must be after start time');
-        return;
+        return false;
     }
 
     try {
@@ -1276,16 +1283,87 @@ document.getElementById('block-slot-form').addEventListener('submit', async (e) 
         }
     } catch (error) {
         alert(error.message);
-        return;
+        return false;
     }
-    
-    document.getElementById('block-slot-form').reset();
+
     loadBlockedSlots();
     loadAdminBookings();
     loadTimeSlots();
+    return true;
+}
 
-    alert('✅ Time slot blocked!');
-});
+function showBlockDialog(date, start, end, firstMinute, lastMinute) {
+    const from = document.getElementById('quick-block-from');
+    const to = document.getElementById('quick-block-to');
+    const times = [];
+    for (let minutes = firstMinute; minutes <= lastMinute; minutes += 15) times.push(toClock(minutes));
+    from.replaceChildren(...times.slice(0, -1).map(time => new Option(time)));
+    to.replaceChildren(...times.slice(1).map(time => new Option(time)));
+    from.value = toClock(start);
+    to.value = toClock(end);
+    document.getElementById('quick-block-date').textContent = new Date(`${date}T00:00:00`)
+        .toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('quick-block-reason').value = '';
+    document.getElementById('quick-block-form').onsubmit = async e => {
+        e.preventDefault();
+        const button = e.submitter;
+        button.disabled = true;
+        if (await createBlock(date, from.value, to.value, document.getElementById('quick-block-reason').value)) {
+            closeBlockDialog();
+        }
+        button.disabled = false;
+    };
+    document.getElementById('block-modal').classList.add('show');
+}
+
+function closeBlockDialog() {
+    document.getElementById('block-modal').classList.remove('show');
+    document.querySelectorAll('.calendar-selection').forEach(node => node.remove());
+}
+
+// Tap a free quarter hour, or drag over several with a mouse, to block them
+function enableBlocking(column, firstMinute, lastMinute) {
+    const slot = e => {
+        const offset = e.clientY - column.getBoundingClientRect().top;
+        const minutes = firstMinute + Math.floor(offset / (HOUR_HEIGHT / 4)) * 15;
+        return Math.min(Math.max(minutes, firstMinute), lastMinute - 15);
+    };
+    let anchor = null;
+    let selection = null;
+    const clear = () => {
+        selection?.remove();
+        selection = null;
+        anchor = null;
+    };
+
+    column.addEventListener('pointerdown', e => {
+        clear();
+        if (e.target !== column || e.button !== 0) return;
+        anchor = slot(e);
+        if (e.pointerType !== 'mouse') return;
+        column.setPointerCapture(e.pointerId);
+        selection = document.createElement('div');
+        selection.className = 'calendar-selection';
+        selection.style.top = `${(anchor - firstMinute) * HOUR_HEIGHT / 60}px`;
+        selection.style.height = `${HOUR_HEIGHT / 4}px`;
+        column.appendChild(selection);
+    });
+    column.addEventListener('pointermove', e => {
+        if (!selection || e.buttons !== 1) return;
+        const current = slot(e);
+        selection.style.top = `${(Math.min(anchor, current) - firstMinute) * HOUR_HEIGHT / 60}px`;
+        selection.style.height = `${(Math.abs(current - anchor) + 15) * HOUR_HEIGHT / 60}px`;
+    });
+    column.addEventListener('pointercancel', clear);
+    column.addEventListener('click', e => {
+        if (e.target !== column) return;
+        const current = slot(e);
+        const from = anchor ?? current;
+        anchor = null;
+        showBlockDialog(column.dataset.date, Math.min(from, current), Math.max(from, current) + 15,
+            firstMinute, lastMinute);
+    });
+}
 
 function loadBlockedSlots() {
     const container = document.getElementById('blocked-slots-list');
@@ -1452,9 +1530,9 @@ function renderCalendar(container, days) {
     const calendar = element('calendar');
     const times = element('calendar-times');
     times.style.height = `${y(lastHour * 60)}px`;
-    for (let hour = firstHour; hour <= lastHour; hour++) {
-        const label = element('calendar-time', toClock(hour * 60));
-        label.style.top = `${y(hour * 60)}px`;
+    for (let minutes = firstHour * 60; minutes <= lastHour * 60; minutes += 15) {
+        const label = element('calendar-time' + (minutes % 60 ? ' quarter' : ''), toClock(minutes));
+        label.style.top = `${y(minutes)}px`;
         times.appendChild(label);
     }
     calendar.append(element('calendar-corner'));
@@ -1472,13 +1550,22 @@ function renderCalendar(container, days) {
         const column = element('calendar-day' + (day.getDay() % 6 === 0 ? ' weekend' : ''));
         column.dataset.date = keys[i];
         column.style.height = `${y(lastHour * 60)}px`;
-        column.style.backgroundSize = `100% ${HOUR_HEIGHT}px`;
+        column.style.backgroundSize = `100% ${HOUR_HEIGHT}px, 100% ${HOUR_HEIGHT / 4}px`;
+        enableBlocking(column, firstHour * 60, lastHour * 60);
 
         const closing = system.timeToMinutes(Availability.openingHours(keys[i]).end);
         if (closing < lastHour * 60) column.appendChild(place(element('calendar-closed', 'Closed'), closing, lastHour * 60));
 
         blocks.filter(e => e.item.date === keys[i]).forEach(({ item, start, end }) => {
-            column.appendChild(place(element('calendar-block', item.reason || 'Blocked'), start, end));
+            const block = place(document.createElement('button'), start, end);
+            block.type = 'button';
+            block.className = 'calendar-block';
+            block.textContent = item.reason || 'Blocked';
+            block.title = `${item.startTime} – ${item.endTime} ${block.textContent}\nClick to unblock`;
+            block.addEventListener('click', () => {
+                if (confirm(`Unblock ${item.startTime} – ${item.endTime} on ${item.date}?`)) removeBlockedSlot(item.id);
+            });
+            column.appendChild(block);
         });
 
         layoutDay(reservations.filter(r => r.first.date === keys[i])).forEach(reservation => {
@@ -1517,7 +1604,8 @@ function renderCalendar(container, days) {
     const scroll = element('calendar-scroll');
     scroll.appendChild(calendar);
     const summary = element('calendar-summary',
-        reservations.length ? 'Click a booking to see its details.' : 'No bookings this week.');
+        (reservations.length ? 'Click a booking to see its details. ' : 'No bookings this week. ') +
+        'Click a free time (or drag over several) to block it; click a blocked time to unblock it.');
     container.replaceChildren(summary, scroll);
 
     // Narrow screens can't fit the whole week, so start at today
@@ -1571,8 +1659,13 @@ function closeBookingDetails() {
 document.getElementById('booking-modal').addEventListener('click', e => {
     if (e.target === e.currentTarget) closeBookingDetails();
 });
+document.getElementById('block-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeBlockDialog();
+});
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeBookingDetails();
+    if (e.key !== 'Escape') return;
+    closeBookingDetails();
+    closeBlockDialog();
 });
 
 async function deleteBookingConfirm(ids) {

@@ -562,7 +562,24 @@
 
         .calendar-day {
             border-left: 1px solid #e8e2db;
-            background-image: linear-gradient(#e8e2db 1px, transparent 1px);
+            background-image: linear-gradient(#cfc3b5 1px, transparent 1px),
+                linear-gradient(#eeeae5 1px, transparent 1px);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .calendar-time.quarter {
+            font-size: 0.65rem;
+            color: #bbb;
+        }
+
+        .calendar-selection {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: rgba(139, 115, 85, 0.3);
+            pointer-events: none;
         }
 
         .calendar-day.weekend {
@@ -609,6 +626,14 @@
             right: 0;
             color: #888;
             background: repeating-linear-gradient(45deg, #eee, #eee 6px, #f7f7f7 6px, #f7f7f7 12px);
+            cursor: default;
+        }
+
+        .calendar-block {
+            border: 1px solid #ccc;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
         }
 
         .calendar-now {
@@ -1017,6 +1042,22 @@
             <div id="booking-details"></div>
             <button type="button" class="btn btn-danger" id="booking-cancel" style="margin-right: 10px;">Cancel Booking</button>
             <button type="button" class="btn btn-primary" onclick="closeBookingDetails()">Close</button>
+        </div>
+    </div>
+
+    <div id="block-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="block-modal-title">
+        <div class="modal-content">
+            <h2 id="block-modal-title">Block Time</h2>
+            <p id="quick-block-date" class="confirmation-detail"></p>
+            <form id="quick-block-form">
+                <label for="quick-block-from">From</label>
+                <select id="quick-block-from"></select>
+                <label for="quick-block-to">To</label>
+                <select id="quick-block-to"></select>
+                <input type="text" id="quick-block-reason" placeholder="Reason (e.g., Lunch Break)">
+                <button type="submit" class="btn btn-primary" style="margin-right: 10px;">Block Time</button>
+                <button type="button" class="btn btn-secondary" onclick="closeBlockDialog()">Close</button>
+            </form>
         </div>
     </div>
 
