@@ -194,27 +194,19 @@ class BookingSystem {
         this.saveData('treatments', this.treatments);
     }
 
-    addBooking(treatment, date, time, customerName, email, phone, notes, groupSize = 1, additionalCustomers = []) {
-        const booking = {
-            id: Date.now(),
-            treatmentId: treatment.id,
-            treatmentName: treatment.name,
-            therapist: treatment.therapist,
-            date,
-            time,
-            duration: treatment.duration,
-            price: treatment.price,
-            customerName,
-            email,
-            phone,
-            additionalCustomers,
-            notes,
-            groupSize: parseInt(groupSize) || 1,
-            created: new Date().toISOString()
-        };
-        this.bookings.push(booking);
+    // Bookings saved on this device
+    addBookings(bookings) {
+        this.bookings.push(...bookings);
         this.saveData('bookings', this.bookings);
-        return booking;
+    }
+
+    // Signed-in staff see the shared database; otherwise only this device's data
+    staffBookings() {
+        return this.staffData ? this.staffData.bookings : this.bookings;
+    }
+
+    staffBlocks() {
+        return this.staffData ? this.staffData.blocks : this.blockedSlots;
     }
 
     deleteBooking(id) {
@@ -241,39 +233,6 @@ class BookingSystem {
         this.saveData('blockedSlots', this.blockedSlots);
     }
 
-    isSlotBooked(date, time, duration) {
-        for (let booking of this.bookings) {
-            if (booking.date === date) {
-                const bookingStart = this.timeToMinutes(booking.time);
-                const bookingEnd = bookingStart + booking.duration;
-                const slotStart = this.timeToMinutes(time);
-                const slotEnd = slotStart + duration;
-
-                // Check overlap with 15 min buffer
-                if ((slotStart < bookingEnd + 15) && (slotEnd + 15 > bookingStart)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    isSlotBlocked(date, time, duration) {
-        for (let block of this.blockedSlots) {
-            if (block.date === date) {
-                const blockStart = this.timeToMinutes(block.startTime);
-                const blockEnd = this.timeToMinutes(block.endTime);
-                const slotStart = this.timeToMinutes(time);
-                const slotEnd = slotStart + duration;
-
-                if ((slotStart < blockEnd) && (slotEnd > blockStart)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     timeToMinutes(time) {
         const [hours, minutes] = time.split(':').map(Number);
         return hours * 60 + minutes;
@@ -285,37 +244,8 @@ class BookingSystem {
         return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
     }
 
-    getBusinessHours(date) {
-        const dateObj = new Date(date);
-        const dayOfWeek = dateObj.getDay();
-        
-        // Sunday
-        if (dayOfWeek === 0) {
-            return { start: '08:00', end: '13:00' };
-        }
-        // Mon-Sat
-        return { start: '08:00', end: '20:00' };
-    }
-
-    getAvailableSlots(date, duration) {
-        if (!date) return [];
-
-        const hours = this.getBusinessHours(date);
-        const startMinutes = this.timeToMinutes(hours.start);
-        const endMinutes = this.timeToMinutes(hours.end);
-        const slots = [];
-
-        for (let time = startMinutes; time + duration <= endMinutes; time += 60) {
-            const timeStr = this.minutesToTime(time);
-            if (!this.isSlotBooked(date, timeStr, duration) && !this.isSlotBlocked(date, timeStr, duration)) {
-                slots.push(timeStr);
-            }
-        }
-        return slots;
-    }
-
     getTherapistBookings(therapist, date) {
-        return this.bookings.filter(b => 
+        return this.staffBookings().filter(b =>
             b.therapist === therapist && b.date === date
         ).sort((a, b) => a.time.localeCompare(b.time));
     }
@@ -325,7 +255,7 @@ class BookingSystem {
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
 
-        const monthlyBookings = this.bookings.filter(b => {
+        const monthlyBookings = this.staffBookings().filter(b => {
             if (b.therapist !== therapist) return false;
             const bookingDate = new Date(b.date);
             return bookingDate.getMonth() === currentMonth && bookingDate.getFullYear() === currentYear;
@@ -486,6 +416,7 @@ function handlePerson1Click() {
         system.selectedTreatments = [];
         loadTreatments();
         updateTreatmentSummary();
+        loadTimeSlots();
     } catch (error) {
         console.error('❌ ERROR in handlePerson1Click:', error);
         console.error('  Stack:', error.stack);
@@ -527,6 +458,7 @@ function handlePerson2Click() {
         console.log('loadTreatments() completed');
         console.log('About to call updateTreatmentSummary()...');
         updateTreatmentSummary();
+        loadTimeSlots();
         console.log('updateTreatmentSummary() completed');
         console.log('✅ Handler completed successfully');
     } catch (error) {
@@ -731,53 +663,107 @@ document.getElementById('booking-date').addEventListener('change', (e) => {
 function loadTimeSlots() {
     const container = document.getElementById('time-slots');
     const info = document.getElementById('slot-info');
+    const date = system.selectedDate;
+    const request = ++slotRequest;
 
     if (system.selectedTreatments.length === 0) {
+        info.textContent = '';
         container.innerHTML = '<p>Select at least one treatment first</p>';
         return;
     }
 
-    if (!system.selectedDate) {
+    if (!date) {
         container.innerHTML = '<p>Select a date first</p>';
         return;
     }
 
-    // Get the longest duration among selected treatments
-    const maxDuration = Math.max(...system.selectedTreatments.map(t => t.duration));
-    
-    const slots = system.getAvailableSlots(system.selectedDate, maxDuration);
-    
-    if (slots.length === 0) {
-        info.textContent = '❌ No available slots for this date';
-        container.innerHTML = '';
-        return;
-    }
+    fetchDay(date).then(day => {
+        if (request !== slotRequest) return;
 
-    info.textContent = `✅ ${slots.length} slots available`;
-    container.innerHTML = '';
-
-    slots.forEach(time => {
-        const isBooked = system.isSlotBooked(system.selectedDate, time, maxDuration);
-        const isBlocked = system.isSlotBlocked(system.selectedDate, time, maxDuration);
-        
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'time-slot';
-        btn.textContent = time;
-
-        if (isBooked) {
-            btn.classList.add('booked');
-            btn.disabled = true;
-        } else if (isBlocked) {
-            btn.classList.add('blocked');
-            btn.disabled = true;
-        } else {
-            btn.classList.add('available');
-            btn.addEventListener('click', () => selectTime(time, btn));
+        const hours = Availability.openingHours(date);
+        const slots = [];
+        for (let minutes = system.timeToMinutes(hours.start); minutes < system.timeToMinutes(hours.end); minutes += 60) {
+            const time = system.minutesToTime(minutes);
+            if (Availability.isAvailable(date, planTreatments(time), day.busy, day.blocks)) {
+                slots.push(time);
+            }
         }
 
-        container.appendChild(btn);
+        info.textContent = slots.length ? `✅ ${slots.length} slots available` : '❌ No available slots for this date';
+        container.innerHTML = '';
+        if (!slots.includes(system.selectedTime)) system.selectedTime = null;
+
+        slots.forEach(time => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'time-slot available';
+            btn.classList.toggle('selected', time === system.selectedTime);
+            btn.textContent = time;
+            btn.addEventListener('click', () => selectTime(time, btn));
+            container.appendChild(btn);
+        });
+    }).catch(() => {
+        if (request !== slotRequest) return;
+        system.selectedTime = null;
+        info.textContent = '❌ Could not check available times. Please try again.';
+        container.innerHTML = '';
     });
+}
+
+let slotRequest = 0;
+
+// Start time of every selected treatment, for each guest, if the visit begins at startTime
+function planTreatments(startTime) {
+    const couple = system.numberOfPeople === 2;
+    const guests = couple ? [system.person1Treatments, system.person2Treatments] : [system.selectedTreatments];
+    const groupSize = couple ? 1 : Number(document.getElementById('group-size').value) || 1;
+
+    return guests.flatMap((treatments, guest) => {
+        // Couples treatments go first so both guests start them at the same time
+        const ordered = [...treatments].sort((a, b) => isCouplesTreatment(b) - isCouplesTreatment(a));
+        let start = system.timeToMinutes(startTime);
+
+        return ordered.map(treatment => {
+            const time = system.minutesToTime(start);
+            start += treatment.duration;
+            return { treatment, guest, time, duration: treatment.duration, guestKey: String(guest), groupSize };
+        });
+    });
+}
+
+async function fetchDay(date) {
+    const response = await fetch(`/api/availability?date=${encodeURIComponent(date)}`);
+    if (!response.ok) throw new Error('Could not check available times.');
+    const day = await response.json();
+    if (day.shared) return day;
+    return {
+        shared: false,
+        busy: system.bookings.filter(b => b.date === date),
+        blocks: system.blockedSlots.filter(b => b.date === date)
+    };
+}
+
+async function saveReservation(date, bookings) {
+    const day = await fetchDay(date);
+    if (!day.shared) {
+        if (!Availability.isAvailable(date, bookings, day.busy, day.blocks)) {
+            throw new Error('That time is no longer available. Please choose another.');
+        }
+        const id = Date.now();
+        const saved = bookings.map((booking, i) => ({ ...booking, id: id + i, guestKey: `${id}-${booking.guestKey}` }));
+        system.addBookings(saved);
+        return saved;
+    }
+
+    const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, bookings })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Please try again.');
+    system.addBookings(result.bookings);
+    return result.bookings;
 }
 
 function selectTime(time, btn) {
@@ -786,10 +772,12 @@ function selectTime(time, btn) {
     system.selectedTime = time;
 }
 
+document.getElementById('group-size').addEventListener('input', loadTimeSlots);
+
 function initializeBookingForm() {
     const bookingForm = document.getElementById('booking-form');
     if (!bookingForm) return;
-    bookingForm.addEventListener('submit', (e) => {
+    bookingForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         // Validation depends on number of people
@@ -850,65 +838,49 @@ function initializeBookingForm() {
             : person1Details.phone;
         const notes = document.getElementById('customer-notes').value;
 
-        const bookings = [];
+        const date = system.selectedDate;
+        const plan = planTreatments(system.selectedTime);
+        const name = document.getElementById('customer-name').value;
+        const details = [person1Details, person2Details];
 
-        if (system.numberOfPeople === 1) {
-            // Single person booking
-            const name = document.getElementById('customer-name').value;
-            const groupSize = document.getElementById('group-size').value;
+        const requested = plan.map(({ treatment, guest, time, duration, guestKey, groupSize }, index) => {
+            const couple = system.numberOfPeople === 2;
+            let bookingNotes = notes;
+            if (couple && isCouplesTreatment(treatment)) {
+                bookingNotes += ` [Couples treatment with ${details[1 - guest].name}]`;
+            } else if (!couple && plan.length > 1) {
+                bookingNotes += ` [Treatment ${index + 1} of ${plan.length}]`;
+            }
+            return {
+                treatmentId: treatment.id,
+                treatmentName: treatment.name,
+                therapist: treatment.therapist,
+                date,
+                time,
+                duration,
+                price: treatment.price,
+                customerName: couple ? details[guest].name : name,
+                email: couple ? details[guest].email : email,
+                phone: couple ? details[guest].phone : phone,
+                notes: bookingNotes,
+                groupSize,
+                guestKey,
+                created: new Date().toISOString()
+            };
+        });
 
-            system.selectedTreatments.forEach((treatment, index) => {
-                let timeOffset = 0;
-                for (let i = 0; i < index; i++) {
-                    timeOffset += system.selectedTreatments[i].duration;
-                }
-                
-                const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                const hours = Math.floor(treatmentStartMinutes / 60);
-                const mins = treatmentStartMinutes % 60;
-                const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                
-                const booking = system.addBooking(
-                    treatment,
-                    system.selectedDate,
-                    treatmentTime,
-                    name,
-                    email,
-                    phone,
-                    notes + (system.selectedTreatments.length > 1 ? ` [Treatment ${index + 1} of ${system.selectedTreatments.length}]` : ''),
-                    groupSize
-                );
-                bookings.push(booking);
-            });
-        } else {
-            // Two people booking: one booking per guest per treatment
-            [
-                { guest: person1Details, partner: person2Details, treatments: system.person1Treatments },
-                { guest: person2Details, partner: person1Details, treatments: system.person2Treatments }
-            ].forEach(({ guest, partner, treatments }) => {
-                // Couples treatments go first so both guests start them at the same time
-                const ordered = [...treatments].sort((a, b) => isCouplesTreatment(b) - isCouplesTreatment(a));
-                let treatmentStartMinutes = system.timeToMinutes(system.selectedTime);
-
-                ordered.forEach(treatment => {
-                    const hours = Math.floor(treatmentStartMinutes / 60);
-                    const mins = treatmentStartMinutes % 60;
-                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                    treatmentStartMinutes += treatment.duration;
-
-                    bookings.push(system.addBooking(
-                        treatment,
-                        system.selectedDate,
-                        treatmentTime,
-                        guest.name,
-                        guest.email,
-                        guest.phone,
-                        isCouplesTreatment(treatment) ? `${notes} [Couples treatment with ${partner.name}]` : notes,
-                        1
-                    ));
-                });
-            });
+        const submitButton = bookingForm.querySelector('button[type="submit"]');
+        if (submitButton.disabled) return;
+        submitButton.disabled = true;
+        let bookings;
+        try {
+            bookings = await saveReservation(date, requested);
+        } catch (error) {
+            alert(`Your booking was not saved. ${error.message}`);
+            loadTimeSlots();
+            return;
+        } finally {
+            submitButton.disabled = false;
         }
 
         showConfirmationMultiple(bookings);
@@ -1083,12 +1055,52 @@ function loadBookings() {
 }
 
 // ===== ADMIN PAGE =====
-function setAdminSignedIn(signedIn) {
-    document.getElementById('admin-login').style.display = signedIn ? 'none' : '';
-    document.getElementById('admin-content').style.display = signedIn ? '' : 'none';
+function setAdminSignedIn(token) {
+    system.adminToken = token;
+    system.staffData = null;
+    document.getElementById('admin-login').style.display = token ? 'none' : '';
+    document.getElementById('admin-content').style.display = token ? '' : 'none';
     document.getElementById('admin-login-form').reset();
     document.getElementById('admin-login-error').textContent = '';
-    if (signedIn) changeAdminWeek(0);
+    loadTherapistSelector();
+    document.getElementById('therapist-schedule').style.display = 'none';
+    if (token) {
+        changeAdminWeek(0);
+    } else {
+        document.getElementById('admin-bookings').innerHTML = '';
+        loadBlockedSlots();
+    }
+}
+
+async function staffFetch(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${system.adminToken}` }
+    });
+    if (response.status === 401) {
+        setAdminSignedIn(null);
+        throw new Error('Please sign in again.');
+    }
+    if (!response.ok) throw new Error('Could not reach the shared bookings.');
+    return response.json();
+}
+
+async function refreshStaffData() {
+    if (!system.adminToken) return;
+    const data = await staffFetch('/api/admin/data');
+    system.staffData = data.shared ? data : null;
+    document.getElementById('shared-warning').style.display = data.shared ? 'none' : '';
+}
+
+async function refreshAdminView() {
+    try {
+        await refreshStaffData();
+    } catch (error) {
+        alert(error.message);
+    }
+    if (!system.adminToken) return;
+    loadAdminBookings();
+    loadBlockedSlots();
 }
 
 document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
@@ -1108,13 +1120,13 @@ document.getElementById('admin-login-form').addEventListener('submit', async (e)
             error.textContent = (await response.json()).error;
             return;
         }
-        setAdminSignedIn(true);
+        setAdminSignedIn((await response.json()).token);
     } catch {
         error.textContent = 'Could not sign in. Please try again.';
     }
 });
 
-document.getElementById('admin-logout').addEventListener('click', () => setAdminSignedIn(false));
+document.getElementById('admin-logout').addEventListener('click', () => setAdminSignedIn(null));
 
 document.getElementById('add-treatment-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1172,7 +1184,7 @@ function deleteTreatmentConfirm(id) {
     }
 }
 
-document.getElementById('block-slot-form').addEventListener('submit', (e) => {
+document.getElementById('block-slot-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const date = document.getElementById('block-date').value;
@@ -1185,7 +1197,20 @@ document.getElementById('block-slot-form').addEventListener('submit', (e) => {
         return;
     }
 
-    system.blockSlot(date, startTime, endTime, reason);
+    try {
+        if (system.staffData) {
+            await staffFetch('/api/admin/blocks', {
+                method: 'POST',
+                body: JSON.stringify({ date, startTime, endTime, reason })
+            });
+            await refreshStaffData();
+        } else {
+            system.blockSlot(date, startTime, endTime, reason);
+        }
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
     
     document.getElementById('block-slot-form').reset();
     loadBlockedSlots();
@@ -1197,13 +1222,13 @@ document.getElementById('block-slot-form').addEventListener('submit', (e) => {
 function loadBlockedSlots() {
     const container = document.getElementById('blocked-slots-list');
 
-    if (system.blockedSlots.length === 0) {
+    if (system.staffBlocks().length === 0) {
         container.innerHTML = '<div class="empty-state"><p>No blocked slots</p></div>';
         return;
     }
 
     container.innerHTML = '';
-    system.blockedSlots.forEach(block => {
+    system.staffBlocks().forEach(block => {
         const blockDate = new Date(block.date);
         const dateStr = blockDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
         
@@ -1212,7 +1237,7 @@ function loadBlockedSlots() {
         item.innerHTML = `
             <div>
                 <strong>${dateStr}</strong> | ${block.startTime} - ${block.endTime}<br>
-                <small>${block.reason || 'No reason'}</small>
+                <small>${escapeHtml(block.reason || 'No reason')}</small>
             </div>
             <button class="btn btn-danger" onclick="removeBlockedSlot(${block.id})">Remove</button>
         `;
@@ -1220,8 +1245,18 @@ function loadBlockedSlots() {
     });
 }
 
-function removeBlockedSlot(id) {
-    system.removeBlockedSlot(id);
+async function removeBlockedSlot(id) {
+    try {
+        if (system.staffData) {
+            await staffFetch(`/api/admin/blocks/${id}`, { method: 'DELETE' });
+            await refreshStaffData();
+        } else {
+            system.removeBlockedSlot(id);
+        }
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
     loadBlockedSlots();
     loadTimeSlots();
 }
@@ -1241,7 +1276,7 @@ function changeAdminWeek(offset) {
     adminWeekStart = offset === 0
         ? startOfWeek(new Date())
         : new Date(adminWeekStart.getFullYear(), adminWeekStart.getMonth(), adminWeekStart.getDate() + offset * 7);
-    loadAdminBookings();
+    refreshAdminView();
 }
 
 function loadAdminBookings() {
@@ -1256,7 +1291,7 @@ function loadAdminBookings() {
     container.innerHTML = '';
     days.forEach(day => {
         const key = toDateKey(day);
-        const dayBookings = system.bookings
+        const dayBookings = system.staffBookings()
             .filter(b => b.date === key)
             .sort((a, b) => a.time.localeCompare(b.time));
 
@@ -1286,8 +1321,17 @@ function loadAdminBookings() {
     });
 }
 
-function deleteBookingConfirm(id) {
+async function deleteBookingConfirm(id) {
     if (confirm('Cancel this booking?')) {
+        try {
+            if (system.staffData) {
+                await staffFetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+                await refreshStaffData();
+            }
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
         system.deleteBooking(id);
         loadAdminBookings();
         loadBookings();
@@ -1298,8 +1342,8 @@ function deleteBookingConfirm(id) {
 function exportToJSON() {
     const data = {
         treatments: system.treatments,
-        bookings: system.bookings,
-        blockedSlots: system.blockedSlots,
+        bookings: system.staffBookings(),
+        blockedSlots: system.staffBlocks(),
         exported: new Date().toISOString()
     };
 
@@ -1362,7 +1406,7 @@ function loadTherapistSelector() {
     });
 }
 
-function loadTherapistData() {
+async function loadTherapistData() {
     const selector = document.getElementById('therapist-selector');
     const therapist = selector.value;
 
@@ -1371,6 +1415,12 @@ function loadTherapistData() {
         return;
     }
 
+    try {
+        await refreshStaffData();
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
     document.getElementById('therapist-schedule').style.display = 'block';
     document.getElementById('therapist-date').valueAsDate = new Date();
     loadTherapistBookings();

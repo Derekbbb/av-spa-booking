@@ -13,3 +13,6 @@ services:
       # Set in the Render dashboard; never commit the value
       - key: ADMIN_PASSWORD
         sync: false
+      # Postgres connection string for shared bookings
+      - key: DATABASE_URL
+        sync: false

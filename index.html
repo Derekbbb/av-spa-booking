@@ -771,6 +771,7 @@
 
             <div class="section">
                 <h3 class="section-title">Weekly Bookings</h3>
+                <p id="shared-warning" style="display: none; color: #a33; margin-bottom: 10px;">Shared bookings are not set up yet: only bookings made on this device are shown.</p>
                 <p id="admin-week-label" aria-live="polite" style="font-size: 1.1rem; margin-bottom: 10px;"></p>
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
                     <button type="button" class="btn btn-secondary" onclick="changeAdminWeek(-1)">← Previous Week</button>
@@ -819,7 +820,7 @@
                 <button class="btn btn-secondary" onclick="exportToJSON()" style="margin-right: 10px;">Export Data</button>
                 <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()" style="margin-right: 10px;">Import Data</button>
                 <input type="file" id="import-file" style="display:none" accept=".json" onchange="importFromJSON(event)">
-                <button class="btn btn-secondary" onclick="if(confirm('Delete all data?')) clearAllData()">Clear All Data</button>
+                <button class="btn btn-secondary" onclick="if(confirm('Delete all data saved on this device?')) clearAllData()">Clear All Data</button>
             </div>
             </div>
         </section>
@@ -827,7 +828,7 @@
         <!-- THERAPIST VIEW -->
         <section id="therapist-page" class="page">
             <h2 class="page-title">Therapist Schedule</h2>
-            <p class="page-subtitle">View your appointments and earnings</p>
+            <p class="page-subtitle">View your appointments and earnings (sign in on Admin first to see everyone's bookings)</p>
 
             <!-- Therapist Selector -->
             <div class="section">
@@ -884,6 +885,7 @@
         </div>
     </div>
 
+    <script src="availability.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

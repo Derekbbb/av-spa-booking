@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const crypto = require('crypto');
 require('dotenv').config();
+const bookingsApi = require('./bookings-api');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,8 +32,10 @@ app.post('/api/admin-login', (req, res) => {
   if (String(username).trim().toLowerCase() !== 'admin' || !passwordMatches) {
     return res.status(401).json({ error: 'Incorrect username or password.' });
   }
-  res.json({ ok: true });
+  res.json({ ok: true, token: bookingsApi.createToken() });
 });
+
+app.use('/api', bookingsApi.router);
 
 // Serve index.html for all routes (SPA)
 app.get('*', (req, res) => {

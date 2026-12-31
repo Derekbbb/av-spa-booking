@@ -92,6 +92,10 @@ A professional web-based spa treatment booking system for African Vineyard, feat
    - Set the `ADMIN_PASSWORD` environment variable (Render: service → Environment; locally: `.env`)
    - To reset it, change the value and redeploy
 
+   **Shared bookings:** create a free Postgres database (e.g. at neon.tech) and set its connection
+   string as `DATABASE_URL`. Without it, each browser only sees its own bookings. Treatments added in
+   Admin are still saved per browser.
+
 2. **Admin Dashboard**
    - Open Admin and sign in with username `Admin` and that password
    - Add treatments to the system
