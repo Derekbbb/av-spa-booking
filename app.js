@@ -76,6 +76,68 @@ const DEFAULT_TREATMENTS = [
     { id: 59, name: "FIR Sauna Dome", duration: 45, price: 420, therapist: "Available", category: "Wellness" },
 ];
 
+const TREATMENT_DESCRIPTIONS = {
+    1: "A soothing hand and arm massage that stimulates circulation and helps relieve stress, pain, and discomfort in the hands, wrists, and arms.",
+    2: "A relaxing massage for the feet, ankles, and calves to ease tiredness and soothe hard-working, sore feet and lower legs.",
+    3: "A deeply relaxing scalp treatment using gentle pressure points and botanical oils to soothe the scalp and hair, ease stress, and encourage mental clarity.",
+    4: "A relaxing head, neck, and shoulder massage to help soothe away stress.",
+    5: "A relaxing back, neck, and shoulder massage designed to ease stress and leave you feeling rejuvenated.",
+    6: "A longer back, neck, and shoulder massage designed to ease stress and leave you feeling rejuvenated.",
+    7: "A relaxing full-body massage that helps relieve stress and promote circulation.",
+    8: "A soothing back, neck, and shoulder massage designed to ease stress and leave you feeling rejuvenated.",
+    9: "A full-body African massage using Rungu warrior sticks and deep-pressure strokes to support circulation and ease muscular pain and tension.",
+    10: "Warm stones and oils are used in this full-body treatment to ease deep muscle tension, support circulation, and help relieve pain.",
+    11: "A specialized lymphatic massage using light, rhythmic sweeping movements to encourage lymph flow, reduce swelling, and support healthy fluid balance.",
+    12: "A full-body exfoliation and nourishing wrap that deeply cleanses and smooths the skin, leaving it soft and rejuvenated.",
+    13: "A back exfoliation followed by a shower to cleanse and smooth the skin.",
+    14: "A back exfoliation followed by a shower to cleanse and smooth the skin.",
+    15: "A back exfoliation and shower followed by a 45-minute back, neck, and shoulder massage.",
+    16: "A soothing prenatal massage with gentle aromatherapy to ease tension and encourage relaxation. Please tell the spa about your pregnancy and any relevant health conditions before treatment.",
+    17: "A tailored facial for men's skin that deeply cleanses, exfoliates, and hydrates to reduce signs of fatigue and environmental stress.",
+    18: "A quick, carefully performed wax to remove unwanted nasal hair for a clean, groomed appearance.",
+    19: "A careful grooming treatment to safely remove unwanted ear hair for a neat, polished look.",
+    20: "A men's facial with nose and ear waxing, combining relaxation and grooming in one treatment.",
+    21: "A tension-relieving massage focused on the back, neck, and shoulders to ease tight muscles and support circulation and relaxation.",
+    22: "A deeply relaxing full-body massage designed to relieve muscle tension, reduce stress, and promote overall well-being.",
+    23: "Express grooming for either the hands or feet.",
+    24: "A manicure or pedicure with nail care, filing, exfoliation, massage, and nail polish.",
+    25: "A relaxing massage experience for two people.",
+    26: "A longer relaxing massage experience for two people.",
+    27: "Celebrate with a friend or loved one with a 30-minute back, neck, and shoulder massage plus a hot breakfast or light lunch. Beverages are excluded.",
+    28: "Celebrate with a friend or loved one with a 45-minute back, neck, and shoulder massage plus a hot breakfast or light lunch. Beverages are excluded.",
+    29: "A 30-minute foot or scalp massage, a Kalahari Honeybush facial or 30-minute back, neck, and shoulder massage, plus breakfast or a light lunch. Beverages are excluded.",
+    30: "A romantic two-course dinner with a 30-minute back, neck, and shoulder massage. Beverages are excluded.",
+    31: "A romantic two-course dinner with a 45-minute back, neck, and shoulder massage. Beverages are excluded.",
+    32: "A nourishing treatment for dull or dehydrated skin, using plant extracts, oils, and enzymes. Suitable for all skin types, including sensitive and young skin.",
+    33: "An ultra-hydrating treatment with botanical lipids, nutrients, and antioxidants to nourish the skin and support its moisture barrier. Not recommended for severely problematic skin.",
+    34: "An antioxidant-rich Vitamin C treatment designed to support collagen and elastin, refine pores, and brighten and firm the skin. Recommended for all skin conditions.",
+    35: "A deep-cleanse treatment combining cleansing, exfoliation, and extractions to remove impurities and dead skin buildup. Particularly suited to acne-prone or oily skin.",
+    36: "A deep-cleansing and exfoliating treatment with an activated charcoal mask to help clear congested pores, reduce inflammation, and improve skin tone and texture. Not recommended for sensitive or sensitized skin.",
+    37: "An AHA, peptide, and hyaluronic acid gel-mask treatment that supports cell renewal and leaves skin smooth, moisturized, and revitalized.",
+    38: "A clay treatment with AHAs and BHAs to support collagen, skin rejuvenation, and a firmer appearance. Not recommended for sensitive or sensitized skin.",
+    39: "An enzyme and alpha-hydroxy-acid treatment that exfoliates dead skin cells and supports skin renewal, leaving skin brighter and rejuvenated. Not recommended for sensitive or sensitized skin.",
+    40: "A targeted hand and arm exfoliation using fruit and vegetable enzymes to remove dead skin cells, support skin renewal, and leave skin brighter and hydrated.",
+    41: "A Vitamin C mask and hydrating collagen eye patch to hydrate, firm, and refresh the delicate skin around the eyes.",
+    42: "A targeted add-on treatment for pigmentation.",
+    43: "A targeted add-on treatment to improve skin hydration.",
+    44: "An AHA chemical peel to support skin rejuvenation and reduce the appearance of fine lines. Not suitable for sensitive or sensitized skin.",
+    45: "A de-aging chemical peel designed to reduce fine lines and wrinkles and even out skin tone. Not suitable for sensitive or sensitized skin.",
+    46: "A TCA 8% or 12% chemical peel. The menu excludes this treatment for sensitive skin.",
+    47: "A skin-resurfacing peel. Ask the spa whether it is suitable for your skin before booking.",
+    48: "A 30-minute manicure including nail filing, buffing, and polish.",
+    49: "A 30-minute pedicure including nail filing, buffing, and polish.",
+    50: "A manicure with nail care, filing, exfoliation, massage, and polish.",
+    51: "A pedicure with nail care, filing, exfoliation, massage, and polish.",
+    52: "A luxurious pedicure with nail care, filing, exfoliation, massage, and a Gel-It overlay.",
+    53: "A 15-minute gel polish removal treatment for toes.",
+    54: "A deep heel exfoliation using glycolic acid and pumpkin enzymes to remove dead skin buildup and leave the skin smooth and hydrated.",
+    55: "A pain-free treatment to remove stubborn hard skin while protecting healthy skin. Suitable for cracked heels and hard skin buildup; the menu also lists it as suitable for diabetics.",
+    56: "A 20-minute hot rock sauna session. The menu advises that this treatment is not suitable for people with high blood pressure.",
+    57: "A 30-minute hydrotherapy session. Bring a bathing costume and shower before using the spa facilities.",
+    58: "A 15-minute herbal bath.",
+    59: "A 45-minute FIR sauna dome session. The menu advises that sauna treatments are not suitable for people with high blood pressure.",
+};
+
 // ===== LOCAL STORAGE MANAGEMENT =====
 class BookingSystem {
     constructor() {
@@ -132,7 +194,7 @@ class BookingSystem {
         this.saveData('treatments', this.treatments);
     }
 
-    addBooking(treatment, date, time, customerName, email, phone, notes, groupSize = 1) {
+    addBooking(treatment, date, time, customerName, email, phone, notes, groupSize = 1, additionalCustomers = []) {
         const booking = {
             id: Date.now(),
             treatmentId: treatment.id,
@@ -145,6 +207,7 @@ class BookingSystem {
             customerName,
             email,
             phone,
+            additionalCustomers,
             notes,
             groupSize: parseInt(groupSize) || 1,
             created: new Date().toISOString()
@@ -376,9 +439,36 @@ function initializePeopleSelectors() {
     if (person2NameInput) {
         person2NameInput.addEventListener('input', updatePersonDropdownLabels);
     }
+
+    const person1EmailInput = document.getElementById('person1-email');
+    const person2EmailInput = document.getElementById('person2-email');
+    const person2EmailSame = document.getElementById('person2-email-same');
+    if (person1EmailInput && person2EmailInput && person2EmailSame) {
+        person2EmailSame.addEventListener('change', () => {
+            person2EmailInput.disabled = person2EmailSame.checked;
+            person2EmailInput.value = person2EmailSame.checked ? person1EmailInput.value : '';
+        });
+        person1EmailInput.addEventListener('input', () => {
+            if (person2EmailSame.checked) {
+                person2EmailInput.value = person1EmailInput.value;
+            }
+        });
+    }
 }
 
 // ===== HANDLER FUNCTIONS =====
+function setSinglePersonFieldsVisible(visible) {
+    const display = visible ? '' : 'none';
+    const customerName = document.getElementById('customer-name');
+    customerName.style.display = display;
+    customerName.required = visible;
+    document.getElementById('shared-contact-fields').style.display = display;
+    document.getElementById('customer-email').required = visible;
+    document.getElementById('customer-phone').required = visible;
+    document.getElementById('group-size-field').style.display = display;
+    document.getElementById('group-size').required = visible;
+}
+
 function handlePerson1Click() {
     try {
         console.log('👤 1 Person button clicked');
@@ -391,7 +481,7 @@ function handlePerson1Click() {
         document.getElementById('people-2-btn').classList.remove('active');
         document.getElementById('names-container').style.display = 'none';
         document.getElementById('person-selector').style.display = 'none';
-        document.getElementById('customer-name').style.display = 'block';
+        setSinglePersonFieldsVisible(true);
         
         system.selectedTreatments = [];
         loadTreatments();
@@ -428,7 +518,7 @@ function handlePerson2Click() {
         console.log('Computed display:', window.getComputedStyle(namesContainer).display);
         
         document.getElementById('person-selector').style.display = 'block';
-        document.getElementById('customer-name').style.display = 'none';
+        setSinglePersonFieldsVisible(false);
         
         system.selectedTreatments = [];
         console.log('About to call loadTreatments()...');
@@ -467,11 +557,19 @@ function loadTreatments() {
     system.treatments.forEach(treatment => {
         const card = document.createElement('div');
         card.className = 'treatment-card';
-        card.innerHTML = `
-            <div class="treatment-name">${treatment.name}</div>
-            <div class="treatment-duration">⏱️ ${treatment.duration} mins</div>
-            <div class="treatment-price">R${treatment.price.toFixed(2)}</div>
-        `;
+        const name = document.createElement('div');
+        name.className = 'treatment-name';
+        name.textContent = treatment.name;
+        const duration = document.createElement('div');
+        duration.className = 'treatment-duration';
+        duration.textContent = `⏱️ ${treatment.duration} mins`;
+        const price = document.createElement('div');
+        price.className = 'treatment-price';
+        price.textContent = `R${treatment.price.toFixed(2)}`;
+        const description = document.createElement('div');
+        description.className = 'treatment-description';
+        description.textContent = treatment.description || TREATMENT_DESCRIPTIONS[treatment.id] || 'Treatment details are available from the spa.';
+        card.append(name, duration, price, description);
         card.addEventListener('click', () => selectTreatment(treatment, card));
         container.appendChild(card);
     });
@@ -635,19 +733,54 @@ function initializeBookingForm() {
             }
         } else {
             // 2 people mode
-            if ((system.person1Treatments.length === 0 && system.person2Treatments.length === 0) || 
+            if (system.person1Treatments.length === 0 || system.person2Treatments.length === 0 ||
                 !system.selectedDate || !system.selectedTime) {
                 alert('Please select at least one treatment for each person, a date, and a time');
                 return;
             }
-            if (!document.getElementById('person1-name').value || !document.getElementById('person2-name').value) {
-                alert('Please enter names for both people');
-                return;
+
+            const guestDetails = [
+                {
+                    label: 'Person 1',
+                    name: document.getElementById('person1-name'),
+                    email: document.getElementById('person1-email'),
+                    phone: document.getElementById('person1-phone')
+                },
+                {
+                    label: 'Person 2',
+                    name: document.getElementById('person2-name'),
+                    email: document.getElementById('person2-email'),
+                    phone: document.getElementById('person2-phone')
+                }
+            ];
+
+            for (const guest of guestDetails) {
+                if (!guest.name.value.trim() || !guest.phone.value.trim() || !guest.email.checkValidity()) {
+                    alert(`Please enter a valid name, email, and phone number for ${guest.label}.`);
+                    const invalidField = !guest.name.value.trim() ? guest.name :
+                        !guest.email.checkValidity() ? guest.email : guest.phone;
+                    invalidField.focus();
+                    return;
+                }
             }
         }
 
-        const email = document.getElementById('customer-email').value;
-        const phone = document.getElementById('customer-phone').value;
+        const person1Details = {
+            name: document.getElementById('person1-name').value.trim(),
+            email: document.getElementById('person1-email').value.trim(),
+            phone: document.getElementById('person1-phone').value.trim()
+        };
+        const person2Details = {
+            name: document.getElementById('person2-name').value.trim(),
+            email: document.getElementById('person2-email').value.trim(),
+            phone: document.getElementById('person2-phone').value.trim()
+        };
+        const email = system.numberOfPeople === 1
+            ? document.getElementById('customer-email').value
+            : person1Details.email;
+        const phone = system.numberOfPeople === 1
+            ? document.getElementById('customer-phone').value
+            : person1Details.phone;
         const notes = document.getElementById('customer-notes').value;
 
         const bookings = [];
@@ -683,8 +816,8 @@ function initializeBookingForm() {
             });
         } else {
             // Two people booking
-            const person1Name = document.getElementById('person1-name').value;
-            const person2Name = document.getElementById('person2-name').value;
+            const person1Name = person1Details.name;
+            const person2Name = person2Details.name;
 
             // Check if both people have Couples Massage
             const p1HasCouples = system.person1Treatments.some(t => t.name === 'Couples Massage');
@@ -702,7 +835,8 @@ function initializeBookingForm() {
                     email,
                     phone,
                     notes + ` [Couples Massage - ${person1Name} & ${person2Name}]`,
-                    1
+                    1,
+                    [person2Details]
                 );
                 bookings.push(booking);
 
@@ -725,8 +859,8 @@ function initializeBookingForm() {
                         system.selectedDate,
                         treatmentTime,
                         person1Name,
-                        email,
-                        phone,
+                        person1Details.email,
+                        person1Details.phone,
                         notes,
                         1
                     );
@@ -752,8 +886,8 @@ function initializeBookingForm() {
                         system.selectedDate,
                         treatmentTime,
                         person2Name,
-                        email,
-                        phone,
+                        person2Details.email,
+                        person2Details.phone,
                         notes,
                         1
                     );
@@ -778,8 +912,8 @@ function initializeBookingForm() {
                         system.selectedDate,
                         treatmentTime,
                         person1Name,
-                        email,
-                        phone,
+                        person1Details.email,
+                        person1Details.phone,
                         notes,
                         1
                     );
@@ -803,8 +937,8 @@ function initializeBookingForm() {
                         system.selectedDate,
                         treatmentTime,
                         person2Name,
-                        email,
-                        phone,
+                        person2Details.email,
+                        person2Details.phone,
                         notes,
                         1
                     );
@@ -815,6 +949,12 @@ function initializeBookingForm() {
 
         showConfirmationMultiple(bookings);
         document.getElementById('booking-form').reset();
+        ['person1-name', 'person1-email', 'person1-phone', 'person2-name', 'person2-email', 'person2-phone'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        const sameEmailCheckbox = document.getElementById('person2-email-same');
+        sameEmailCheckbox.checked = false;
+        document.getElementById('person2-email').disabled = false;
         system.selectedTreatments = [];
         system.person1Treatments = [];
         system.person2Treatments = [];
@@ -828,7 +968,7 @@ function initializeBookingForm() {
         document.getElementById('people-2-btn').classList.remove('active');
         document.getElementById('names-container').style.display = 'none';
         document.getElementById('person-selector').style.display = 'none';
-        document.getElementById('customer-name').style.display = 'block';
+        setSinglePersonFieldsVisible(true);
         
         loadTreatments();
         loadTimeSlots();
@@ -848,11 +988,31 @@ function showConfirmation(booking) {
             🕐 ${booking.time}<br>
             ⏱️ ${booking.duration} minutes<br>
             💰 R${booking.price.toFixed(2)}<br>
-            👨 ${booking.customerName}
+            👨 ${booking.customerName}<br>
+            📱 ${booking.phone} | ✉️ ${booking.email}
+            ${formatAdditionalCustomerDetails(booking)}
         </div>
     `;
 
     document.getElementById('success-modal').classList.add('show');
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
+function formatAdditionalCustomerDetails(booking) {
+    return (booking.additionalCustomers || []).map(customer => `
+        <br>👤 ${escapeHtml(customer.name)}
+        | 📱 ${escapeHtml(customer.phone)}
+        | ✉️ ${escapeHtml(customer.email)}
+    `).join('');
 }
 
 function closeModal() {
@@ -906,6 +1066,7 @@ function showConfirmationMultiple(bookings) {
                 <div style="color: #666; font-size: 0.9rem; margin-bottom: 6px;">
                     <div><strong>${booking.treatmentName}</strong></div>
                     <div>🕐 ${booking.time} (⏱️ ${booking.duration} mins) - R${booking.price.toFixed(2)}</div>
+                    ${formatAdditionalCustomerDetails(booking)}
                 </div>
             `;
             if (idx < customerBookings.length - 1) {
@@ -950,7 +1111,7 @@ function loadBookings() {
             <div class="booking-title">${booking.treatmentName}</div>
             <div class="booking-detail"><span>📅 ${dateStr}</span> <span>🕐 ${booking.time}</span></div>
             <div class="booking-detail"><span>👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})</span> <span>💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)}</span></div>
-            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span></div>
+            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span>${formatAdditionalCustomerDetails(booking)}</div>
         `;
         container.appendChild(item);
     });
@@ -1089,7 +1250,7 @@ function loadAdminBookings() {
                 <div>
                     <strong>${booking.treatmentName}</strong><br>
                     📅 ${dateStr} at ${booking.time} | 👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})<br>
-                    📱 ${booking.phone} | ✉️ ${booking.email}<br>
+                    📱 ${booking.phone} | ✉️ ${booking.email}${formatAdditionalCustomerDetails(booking)}<br>
                     💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)} | 👨 ${booking.therapist || 'N/A'}
                 </div>
                 <button class="btn btn-danger" onclick="deleteBookingConfirm(${booking.id})">Cancel</button>
@@ -1213,7 +1374,7 @@ function loadTherapistBookings() {
             <div class="booking-title">${booking.treatmentName}</div>
             <div class="booking-detail"><span>🕐 ${booking.time}</span> <span>⏱️ ${booking.duration} mins</span></div>
             <div class="booking-detail"><span>👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})</span> <span>💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)}</span></div>
-            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span></div>
+            <div class="booking-detail"><span>📱 ${booking.phone}</span> <span>✉️ ${booking.email}</span>${formatAdditionalCustomerDetails(booking)}</div>
         `;
         container.appendChild(item);
     });

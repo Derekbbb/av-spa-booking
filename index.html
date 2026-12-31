@@ -268,6 +268,51 @@
             line-height: 1.4;
         }
 
+        .person-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .person-details-card {
+            background: white;
+            border: 1px solid #d0ccc7;
+            padding: 15px;
+        }
+
+        .person-details-card h4 {
+            color: #2d2d2d;
+            margin-bottom: 12px;
+        }
+
+        .person-details-card label {
+            display: block;
+            margin-bottom: 6px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .person-details-card input {
+            margin-bottom: 12px;
+        }
+
+        .same-email-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 8px;
+        }
+
+        .same-email-option input {
+            width: auto;
+            margin: 0;
+        }
+
+        .same-email-option label {
+            margin: 0;
+            cursor: pointer;
+        }
+
         /* Time Slots */
         .time-slots-grid {
             display: grid;
@@ -483,6 +528,10 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .person-details-grid {
+                grid-template-columns: 1fr;
+            }
+
             .hero h1 {
                 font-size: 2rem;
             }
@@ -584,9 +633,31 @@
                     </button>
                 </div>
                 <div id="names-container" style="display: none; margin-bottom: 20px; padding: 15px; background: #f4f1ee; border-left: 4px solid #8b7355;">
-                    <label style="display: block; margin-bottom: 12px; color: #2d2d2d; font-weight: bold;">Client Names:</label>
-                    <input type="text" id="person1-name" placeholder="First person's name" required style="margin-bottom: 10px;">
-                    <input type="text" id="person2-name" placeholder="Second person's name" required>
+                    <h3 class="section-title">Guest Details</h3>
+                    <div class="person-details-grid">
+                        <div class="person-details-card">
+                            <h4>Person 1</h4>
+                            <label for="person1-name">Full name</label>
+                            <input type="text" id="person1-name" placeholder="First person's name" required>
+                            <label for="person1-email">Email address</label>
+                            <input type="email" id="person1-email" placeholder="person1@email.com" required>
+                            <label for="person1-phone">Phone number</label>
+                            <input type="tel" id="person1-phone" placeholder="First person's phone number" required>
+                        </div>
+                        <div class="person-details-card">
+                            <h4>Person 2</h4>
+                            <label for="person2-name">Full name</label>
+                            <input type="text" id="person2-name" placeholder="Second person's name" required>
+                            <label for="person2-email">Email address</label>
+                            <div class="same-email-option">
+                                <input type="checkbox" id="person2-email-same">
+                                <label for="person2-email-same">Same as person 1</label>
+                            </div>
+                            <input type="email" id="person2-email" placeholder="person2@email.com" required>
+                            <label for="person2-phone">Phone number</label>
+                            <input type="tel" id="person2-phone" placeholder="Second person's phone number" required>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -624,11 +695,13 @@
                 <h3 class="section-title">4. Your Details</h3>
                 <form id="booking-form">
                     <input type="text" id="customer-name" placeholder="Full Name" required>
-                    <input type="email" id="customer-email" placeholder="Email Address" required>
-                    <input type="tel" id="customer-phone" placeholder="Phone Number" required>
-                    <div>
+                    <div id="shared-contact-fields">
+                        <input type="email" id="customer-email" placeholder="Email Address" required>
+                        <input type="tel" id="customer-phone" placeholder="Phone Number" required>
+                    </div>
+                    <div id="group-size-field">
                         <label for="group-size" style="display: block; margin-bottom: 8px; color: #666;">Number of people in group:</label>
-                        <input type="number" id="group-size" min="1" value="1" required style="width: 100%;">
+                        <input type="number" id="group-size" min="1" max="2" value="1" required style="width: 100%;">
                     </div>
                     <textarea id="customer-notes" placeholder="Special requests or guest names (optional)"></textarea>
                     <button type="submit" class="btn btn-primary">Confirm Booking</button>
