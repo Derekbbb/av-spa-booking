@@ -499,26 +499,127 @@
         }
 
         /* Admin Section */
-        .week-day {
-            border-top: 1px solid #e0d5ca;
-            padding: 12px 0;
+        .calendar-summary {
+            color: #888;
+            font-style: italic;
+            margin-bottom: 10px;
         }
 
-        .week-day h4 {
-            display: flex;
-            justify-content: space-between;
-            font-weight: normal;
-            margin-bottom: 8px;
+        .calendar-scroll {
+            overflow-x: auto;
+            padding-bottom: 10px;
         }
 
-        .week-day h4 span {
+        .calendar {
+            display: grid;
+            grid-template-columns: 52px repeat(7, minmax(108px, 1fr));
+            min-width: 808px;
+        }
+
+        .calendar-head {
+            text-align: center;
+            padding: 8px 0;
+            border-bottom: 2px solid #d8cec3;
+        }
+
+        .calendar-head span {
+            display: inline-block;
+            min-width: 28px;
+            line-height: 28px;
+            border-radius: 14px;
+        }
+
+        .calendar-head.today span {
+            background: #c41e3a;
+            color: white;
+        }
+
+        .calendar-corner {
+            border-bottom: 2px solid #d8cec3;
+        }
+
+        .calendar-corner,
+        .calendar-times {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background: white;
+        }
+
+        .calendar-times,
+        .calendar-day {
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .calendar-time {
+            position: absolute;
+            right: 8px;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
             color: #999;
-            font-size: 0.9rem;
         }
 
-        .week-day.today h4 {
-            color: #8b7355;
-            font-weight: bold;
+        .calendar-day {
+            border-left: 1px solid #e8e2db;
+            background-image: linear-gradient(#e8e2db 1px, transparent 1px);
+        }
+
+        .calendar-day.weekend {
+            background-color: #f7f5f2;
+        }
+
+        .calendar-event,
+        .calendar-block,
+        .calendar-closed {
+            position: absolute;
+            overflow: hidden;
+            padding: 3px 5px;
+            font-size: 0.75rem;
+            line-height: 1.25;
+        }
+
+        .calendar-event {
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            font-family: inherit;
+            color: #2d2d2d;
+            background: #e8ddd1;
+            border: 1px solid white;
+            border-left: 3px solid #8b7355;
+            cursor: pointer;
+        }
+
+        .calendar-event:hover,
+        .calendar-event:focus-visible {
+            background: #dccbb8;
+            z-index: 2;
+        }
+
+        .calendar-block,
+        .calendar-closed {
+            left: 0;
+            right: 0;
+            color: #888;
+            background: repeating-linear-gradient(45deg, #eee, #eee 6px, #f7f7f7 6px, #f7f7f7 12px);
+        }
+
+        .calendar-now {
+            position: absolute;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            border-top: 2px solid #c41e3a;
+            pointer-events: none;
+        }
+
+        #booking-modal .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+            overflow-wrap: anywhere;
         }
 
         .admin-booking-item {
@@ -749,6 +850,13 @@
                 <h3 class="section-title">Upcoming Bookings</h3>
                 <div id="bookings-list" class="bookings-list"></div>
             </div>
+
+            <!-- Reservation Information -->
+            <a href="spa-reservation-info.jpg" target="_blank" rel="noopener">
+                <img src="spa-reservation-info.jpg" width="768" height="1152" loading="lazy"
+                    style="display: block; width: 100%; max-width: 768px; height: auto; margin: 30px auto;"
+                    alt="Thank you for your reservation. Payment is required to confirm it. Cancellations less than 36 hours before your appointment are non-refundable. Please arrive 15 minutes early; late arrivals reduce treatment time. Check your directions to Kanoneiland in advance. Children are not permitted unless arranged beforehand. Pay to African Vineyard (Pty) Ltd, FNB Cheque Account 62565439950, branch code 255355, using your name and treatment date as reference, and send proof of payment to 060 503 8449. African Vineyard Boutique Hotel and Spa, Plot 79, Kanoneiland, Upington, Northern Cape.">
+            </a>
         </section>
 
         <!-- ADMIN PANEL -->
@@ -895,6 +1003,16 @@
             <h2>Booking Confirmed</h2>
             <div id="confirmation-details"></div>
             <button onclick="closeModal()" class="btn btn-primary" style="width: 100%; margin-top: 25px;">Close</button>
+        </div>
+    </div>
+
+    <!-- Admin Booking Details -->
+    <div id="booking-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+        <div class="modal-content">
+            <h2 id="booking-modal-title">Booking Details</h2>
+            <div id="booking-details"></div>
+            <button type="button" class="btn btn-danger" id="booking-cancel" style="margin-right: 10px;">Cancel Booking</button>
+            <button type="button" class="btn btn-primary" onclick="closeBookingDetails()">Close</button>
         </div>
     </div>
 

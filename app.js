@@ -1068,6 +1068,7 @@ function setAdminSignedIn(token) {
         changeAdminWeek(0);
     } else {
         document.getElementById('admin-bookings').innerHTML = '';
+        closeBookingDetails();
         loadBlockedSlots();
     }
 }
@@ -1280,6 +1281,7 @@ document.getElementById('block-slot-form').addEventListener('submit', async (e) 
     
     document.getElementById('block-slot-form').reset();
     loadBlockedSlots();
+    loadAdminBookings();
     loadTimeSlots();
 
     alert('✅ Time slot blocked!');
@@ -1324,6 +1326,7 @@ async function removeBlockedSlot(id) {
         return;
     }
     loadBlockedSlots();
+    loadAdminBookings();
     loadTimeSlots();
 }
 
@@ -1354,38 +1357,175 @@ function loadAdminBookings() {
     document.getElementById('admin-week-label').textContent =
         `${format(days[0], longDate)} – ${format(days[6], longDate)}`;
 
-    container.innerHTML = '';
-    days.forEach(day => {
-        const key = toDateKey(day);
-        const dayBookings = system.staffBookings()
-            .filter(b => b.date === key)
-            .sort((a, b) => a.time.localeCompare(b.time));
-
-        const section = document.createElement('div');
-        section.className = 'week-day' + (key === toDateKey(new Date()) ? ' today' : '');
-        section.innerHTML = `<h4>${format(day, { weekday: 'long', day: 'numeric', month: 'short' })}
-            <span>${dayBookings.length} booking${dayBookings.length === 1 ? '' : 's'}</span></h4>`;
-
-        dayBookings.forEach(booking => {
-            const end = system.timeToMinutes(booking.time) + Number(booking.duration);
-            const endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
-            const item = document.createElement('div');
-            item.className = 'admin-booking-item';
-            item.innerHTML = `
-                <div>
-                    <strong>${booking.time} – ${endTime} · ${escapeHtml(booking.treatmentName)}</strong><br>
-                    👤 ${escapeHtml(booking.customerName)}${booking.groupSize > 1 ? ` (${escapeHtml(booking.groupSize)} guests)` : ''}<br>
-                    📱 ${escapeHtml(booking.phone)} | ✉️ ${escapeHtml(booking.email)}${formatAdditionalCustomerDetails(booking)}<br>
-                    ${booking.notes ? `📝 ${escapeHtml(booking.notes)}<br>` : ''}
-                    💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)} | 👨 ${escapeHtml(booking.therapist || 'N/A')}
-                </div>
-                <button class="btn btn-danger" onclick="deleteBookingConfirm(${Number(booking.id)})">Cancel</button>
-            `;
-            section.appendChild(item);
-        });
-        container.appendChild(section);
-    });
+    renderCalendar(container, days);
 }
+
+const HOUR_HEIGHT = 64;
+
+const toClock = minutes =>
+    `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+// Bookings that overlap share the day's width, side by side
+function layoutDay(events) {
+    let group = [];
+    let laneEnds = [];
+    let groupEnd = 0;
+    const closeGroup = () => group.forEach(event => { event.lanes = laneEnds.length; });
+
+    events.sort((a, b) => a.start - b.start).forEach(event => {
+        if (event.start >= groupEnd) {
+            closeGroup();
+            group = [];
+            laneEnds = [];
+        }
+        let lane = laneEnds.findIndex(end => end <= event.start);
+        if (lane === -1) lane = laneEnds.length;
+        laneEnds[lane] = event.end;
+        groupEnd = Math.max(groupEnd, event.end);
+        event.lane = lane;
+        group.push(event);
+    });
+    closeGroup();
+    return events;
+}
+
+function renderCalendar(container, days) {
+    const keys = days.map(toDateKey);
+    // Keep the scroll position when the same week is redrawn
+    const previous = container.querySelector('.calendar-scroll');
+    const scrolled = container.dataset.week === keys[0] && previous?.scrollLeft ? previous.scrollLeft : undefined;
+    const withTimes = (item, start, end) => ({ item, start: system.timeToMinutes(start), end });
+    const bookings = system.staffBookings().filter(b => keys.includes(b.date)).map(b =>
+        withTimes(b, b.time, system.timeToMinutes(b.time) + Number(b.duration)));
+    const blocks = system.staffBlocks().filter(b => keys.includes(b.date)).map(b =>
+        withTimes(b, b.startTime, system.timeToMinutes(b.endTime)));
+
+    // Opening hours, stretched if anything falls outside them
+    const all = [...bookings, ...blocks];
+    const firstHour = Math.min(8, ...all.map(e => Math.floor(e.start / 60)));
+    const lastHour = Math.max(20, ...all.map(e => Math.ceil(e.end / 60)));
+    const y = minutes => (minutes - firstHour * 60) * HOUR_HEIGHT / 60;
+    const element = (className, text) => {
+        const node = document.createElement('div');
+        node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    };
+    const place = (node, start, end) => {
+        node.style.top = `${y(start)}px`;
+        node.style.height = `${Math.max(y(end) - y(start), 22)}px`;
+        return node;
+    };
+
+    const calendar = element('calendar');
+    const times = element('calendar-times');
+    times.style.height = `${y(lastHour * 60)}px`;
+    for (let hour = firstHour; hour <= lastHour; hour++) {
+        const label = element('calendar-time', toClock(hour * 60));
+        label.style.top = `${y(hour * 60)}px`;
+        times.appendChild(label);
+    }
+    calendar.append(element('calendar-corner'));
+
+    const now = new Date();
+    const columns = days.map((day, i) => {
+        const today = keys[i] === toDateKey(now);
+        const head = element('calendar-head' + (today ? ' today' : ''),
+            day.toLocaleDateString('en-ZA', { weekday: 'short' }) + ' ');
+        const number = document.createElement('span');
+        number.textContent = day.getDate();
+        head.appendChild(number);
+        calendar.appendChild(head);
+
+        const column = element('calendar-day' + (day.getDay() % 6 === 0 ? ' weekend' : ''));
+        column.dataset.date = keys[i];
+        column.style.height = `${y(lastHour * 60)}px`;
+        column.style.backgroundSize = `100% ${HOUR_HEIGHT}px`;
+
+        const closing = system.timeToMinutes(Availability.openingHours(keys[i]).end);
+        if (closing < lastHour * 60) column.appendChild(place(element('calendar-closed', 'Closed'), closing, lastHour * 60));
+
+        blocks.filter(e => e.item.date === keys[i]).forEach(({ item, start, end }) => {
+            column.appendChild(place(element('calendar-block', item.reason || 'Blocked'), start, end));
+        });
+
+        layoutDay(bookings.filter(e => e.item.date === keys[i])).forEach(({ item, start, end, lane, lanes }) => {
+            const event = place(document.createElement('button'), start, end);
+            event.type = 'button';
+            event.className = 'calendar-event';
+            event.style.left = `${lane * 100 / lanes}%`;
+            event.style.width = `${100 / lanes}%`;
+            event.title = `${toClock(start)} – ${toClock(end)} ${item.customerName}, ${item.treatmentName}`;
+            const name = document.createElement('strong');
+            name.textContent = `${toClock(start)} ${item.customerName}`;
+            const treatment = document.createElement('span');
+            treatment.textContent = item.treatmentName;
+            event.append(name, treatment);
+            event.addEventListener('click', () => showBookingDetails(item));
+            column.appendChild(event);
+        });
+
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        if (today && minutes >= firstHour * 60 && minutes <= lastHour * 60) {
+            const line = element('calendar-now');
+            line.style.top = `${y(minutes)}px`;
+            column.appendChild(line);
+        }
+        return column;
+    });
+    calendar.append(times, ...columns);
+
+    const scroll = element('calendar-scroll');
+    scroll.appendChild(calendar);
+    const summary = element('calendar-summary',
+        bookings.length ? 'Click a booking to see its details.' : 'No bookings this week.');
+    container.replaceChildren(summary, scroll);
+
+    // Narrow screens can't fit the whole week, so start at today
+    const todayColumn = scroll.querySelector('.calendar-head.today');
+    if (scrolled !== undefined) {
+        scroll.scrollLeft = scrolled;
+    } else if (todayColumn) {
+        scroll.scrollLeft = todayColumn.getBoundingClientRect().left - times.getBoundingClientRect().right;
+    }
+    container.dataset.week = keys[0];
+}
+
+function showBookingDetails(booking) {
+    const start = system.timeToMinutes(booking.time);
+    const date = new Date(`${booking.date}T00:00:00`)
+        .toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const rows = [
+        ['When', `${escapeHtml(date)}<br>${escapeHtml(booking.time)} – ${toClock(start + Number(booking.duration))}`],
+        ['Treatment', `${escapeHtml(booking.treatmentName)} (${Number(booking.duration)} mins)`],
+        ['Guest', `${escapeHtml(booking.customerName)}${booking.groupSize > 1 ? ` (${escapeHtml(booking.groupSize)} guests)` : ''}`],
+        ['Phone', `<a href="tel:${escapeHtml(booking.phone)}">${escapeHtml(booking.phone)}</a>`],
+        ['Email', `<a href="mailto:${escapeHtml(booking.email)}">${escapeHtml(booking.email)}</a>`],
+        ['Other guests', formatAdditionalCustomerDetails(booking).replace(/^\s*<br>/, '')],
+        ['Notes', escapeHtml(booking.notes || '')],
+        ['Therapist', escapeHtml(booking.therapist || 'N/A')],
+        ['Price', `R${(booking.price * (booking.groupSize || 1)).toFixed(2)}`]
+    ];
+    document.getElementById('booking-details').innerHTML = rows
+        .filter(([, value]) => value.trim())
+        .map(([label, value]) => `<p class="confirmation-detail"><strong>${label}:</strong> ${value}</p>`)
+        .join('');
+    document.getElementById('booking-cancel').onclick = async () => {
+        if (await deleteBookingConfirm(Number(booking.id))) closeBookingDetails();
+    };
+    document.getElementById('booking-modal').classList.add('show');
+}
+
+function closeBookingDetails() {
+    document.getElementById('booking-modal').classList.remove('show');
+}
+
+document.getElementById('booking-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeBookingDetails();
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeBookingDetails();
+});
 
 async function deleteBookingConfirm(id) {
     if (confirm('Cancel this booking?')) {
@@ -1402,6 +1542,7 @@ async function deleteBookingConfirm(id) {
         loadAdminBookings();
         loadBookings();
         loadTimeSlots();
+        return true;
     }
 }
 
