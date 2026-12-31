@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const crypto = require('crypto');
 require('dotenv').config();
 
 const app = express();
@@ -17,6 +18,21 @@ app.use((req, res, next) => {
     next();
 });
 app.use(express.static(__dirname));
+
+// The admin password comes from the environment so it never lives in the code
+app.post('/api/admin-login', (req, res) => {
+  const { username, password } = req.body || {};
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected) {
+    return res.status(503).json({ error: 'Admin password has not been set up yet.' });
+  }
+  const hash = value => crypto.createHash('sha256').update(String(value)).digest();
+  const passwordMatches = crypto.timingSafeEqual(hash(password), hash(expected));
+  if (String(username).trim().toLowerCase() !== 'admin' || !passwordMatches) {
+    return res.status(401).json({ error: 'Incorrect username or password.' });
+  }
+  res.json({ ok: true });
+});
 
 // Serve index.html for all routes (SPA)
 app.get('*', (req, res) => {

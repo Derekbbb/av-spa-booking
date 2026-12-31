@@ -721,6 +721,19 @@
             <h2 class="page-title">Admin Panel</h2>
             <p class="page-subtitle">Manage treatments, block time, and view bookings</p>
 
+            <div class="section" id="admin-login">
+                <h3 class="section-title">Admin Sign In</h3>
+                <form id="admin-login-form">
+                    <input type="text" id="admin-username" placeholder="Username" autocomplete="username" required>
+                    <input type="password" id="admin-password" placeholder="Password" autocomplete="current-password" required>
+                    <p id="admin-login-error" role="alert" style="color: #a33; margin-bottom: 10px;"></p>
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+            </div>
+
+            <div id="admin-content" style="display: none;">
+            <button type="button" class="btn btn-secondary" id="admin-logout" style="margin-bottom: 20px;">Sign Out</button>
+
             <!-- Add Treatment -->
             <div class="section">
                 <h3 class="section-title">Add Treatment</h3>
@@ -767,6 +780,7 @@
                 <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()" style="margin-right: 10px;">Import Data</button>
                 <input type="file" id="import-file" style="display:none" accept=".json" onchange="importFromJSON(event)">
                 <button class="btn btn-secondary" onclick="if(confirm('Delete all data?')) clearAllData()">Clear All Data</button>
+            </div>
             </div>
         </section>
 

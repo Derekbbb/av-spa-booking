@@ -88,18 +88,12 @@ A professional web-based spa treatment booking system for African Vineyard, feat
 
 ### First Time Setup
 
-1. **Create Admin Account**
-   - Navigate to Login
-   - Create a new account
-   - Contact Derek to change role to 'admin' in database, or:
-   
-   ```bash
-   # In MongoDB shell or Atlas UI
-   db.users.updateOne({ email: "admin@email.com" }, { $set: { role: "admin" } })
-   ```
+1. **Set the admin password**
+   - Set the `ADMIN_PASSWORD` environment variable (Render: service → Environment; locally: `.env`)
+   - To reset it, change the value and redeploy
 
 2. **Admin Dashboard**
-   - Log in with admin account
+   - Open Admin and sign in with username `Admin` and that password
    - Add treatments to the system
    - Upload spa photos
    - Set up therapist staff with commission rates

@@ -10,3 +10,6 @@ services:
         value: production
       - key: PORT
         value: 10000
+      # Set in the Render dashboard; never commit the value
+      - key: ADMIN_PASSWORD
+        sync: false

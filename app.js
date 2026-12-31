@@ -1083,6 +1083,38 @@ function loadBookings() {
 }
 
 // ===== ADMIN PAGE =====
+function setAdminSignedIn(signedIn) {
+    document.getElementById('admin-login').style.display = signedIn ? 'none' : '';
+    document.getElementById('admin-content').style.display = signedIn ? '' : 'none';
+    document.getElementById('admin-login-form').reset();
+    document.getElementById('admin-login-error').textContent = '';
+}
+
+document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const error = document.getElementById('admin-login-error');
+    error.textContent = '';
+    try {
+        const response = await fetch('/api/admin-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('admin-username').value,
+                password: document.getElementById('admin-password').value
+            })
+        });
+        if (!response.ok) {
+            error.textContent = (await response.json()).error;
+            return;
+        }
+        setAdminSignedIn(true);
+    } catch {
+        error.textContent = 'Could not sign in. Please try again.';
+    }
+});
+
+document.getElementById('admin-logout').addEventListener('click', () => setAdminSignedIn(false));
+
 document.getElementById('add-treatment-form').addEventListener('submit', (e) => {
     e.preventDefault();
 
