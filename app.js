@@ -1119,7 +1119,7 @@ function loadRecipients() {
         return;
     }
     status.textContent = data.emailReady
-        ? 'Every new booking is emailed to these addresses.'
+        ? 'Every new booking is emailed to these addresses. Clients also get a confirmation.'
         : 'You can add addresses now, but email sending still needs to be set up in Render.';
 
     data.recipients.forEach(({ id, email }) => {

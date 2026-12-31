@@ -98,6 +98,8 @@ A professional web-based spa treatment booking system for African Vineyard, feat
 
    **Booking emails:** needs shared bookings. Set `BREVO_API_KEY` (from a free brevo.com account) and
    `EMAIL_FROM` (a sender verified in Brevo), then add recipients under Admin → Booking Notifications.
+   Clients also get a confirmation at the email address(es) on the booking (limited to 3 per address
+   and 40 in total per hour).
 
 2. **Admin Dashboard**
    - Open Admin and sign in with username `Admin` and that password

@@ -3,7 +3,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { Pool } = require('pg');
 const { isAvailable } = require('./availability');
-const { emailReady, sendEmail, sendBookingEmail } = require('./notifications');
+const { emailReady, sendEmail, sendBookingEmail, sendClientEmails } = require('./notifications');
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,7 +57,7 @@ async function readRecipients() {
 
 async function notifyStaff(bookings) {
   const recipients = (await readRecipients()).map(r => r.email);
-  if (recipients.length && emailReady()) await sendBookingEmail(recipients, bookings);
+  if (recipients.length) await sendBookingEmail(recipients, bookings);
 }
 
 function cleanBooking(input, date, reservation) {
@@ -133,8 +133,11 @@ router.post('/bookings', needsDatabase, route(async (req, res) => {
     }
     await client.query('COMMIT');
     res.status(201).json({ bookings: saved });
-    // The booking stands even if the email fails
-    notifyStaff(saved).catch(error => console.error('Booking email failed:', error.message));
+    // The booking stands even if an email fails
+    if (emailReady()) {
+      notifyStaff(saved).catch(error => console.error('Booking email failed:', error.message));
+      sendClientEmails(saved).catch(error => console.error('Client email failed:', error.message));
+    }
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     throw error;
