@@ -1088,6 +1088,7 @@ function setAdminSignedIn(signedIn) {
     document.getElementById('admin-content').style.display = signedIn ? '' : 'none';
     document.getElementById('admin-login-form').reset();
     document.getElementById('admin-login-error').textContent = '';
+    if (signedIn) changeAdminWeek(0);
 }
 
 document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
@@ -1225,35 +1226,63 @@ function removeBlockedSlot(id) {
     loadTimeSlots();
 }
 
+// Monday of the week currently shown in Admin
+let adminWeekStart = startOfWeek(new Date());
+
+function startOfWeek(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
+}
+
+function toDateKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function changeAdminWeek(offset) {
+    adminWeekStart = offset === 0
+        ? startOfWeek(new Date())
+        : new Date(adminWeekStart.getFullYear(), adminWeekStart.getMonth(), adminWeekStart.getDate() + offset * 7);
+    loadAdminBookings();
+}
+
 function loadAdminBookings() {
     const container = document.getElementById('admin-bookings');
-
-    if (system.bookings.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No bookings yet</p></div>';
-        return;
-    }
+    const days = Array.from({ length: 7 }, (_, i) =>
+        new Date(adminWeekStart.getFullYear(), adminWeekStart.getMonth(), adminWeekStart.getDate() + i));
+    const format = (date, options) => date.toLocaleDateString('en-ZA', options);
+    const longDate = { day: 'numeric', month: 'short', year: 'numeric' };
+    document.getElementById('admin-week-label').textContent =
+        `${format(days[0], longDate)} – ${format(days[6], longDate)}`;
 
     container.innerHTML = '';
-    const sorted = [...system.bookings].sort((a, b) => b.date.localeCompare(a.date));
-    
-    sorted.forEach(booking => {
-        const bookingDate = new Date(booking.date);
-        const dateStr = bookingDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        
-        const item = document.createElement('div');
-        item.className = 'admin-booking-item';
-        item.innerHTML = `
-            <div style="display: flex; justify-content: space-between;">
+    days.forEach(day => {
+        const key = toDateKey(day);
+        const dayBookings = system.bookings
+            .filter(b => b.date === key)
+            .sort((a, b) => a.time.localeCompare(b.time));
+
+        const section = document.createElement('div');
+        section.className = 'week-day' + (key === toDateKey(new Date()) ? ' today' : '');
+        section.innerHTML = `<h4>${format(day, { weekday: 'long', day: 'numeric', month: 'short' })}
+            <span>${dayBookings.length} booking${dayBookings.length === 1 ? '' : 's'}</span></h4>`;
+
+        dayBookings.forEach(booking => {
+            const end = system.timeToMinutes(booking.time) + Number(booking.duration);
+            const endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+            const item = document.createElement('div');
+            item.className = 'admin-booking-item';
+            item.innerHTML = `
                 <div>
-                    <strong>${booking.treatmentName}</strong><br>
-                    📅 ${dateStr} at ${booking.time} | 👤 ${booking.customerName} (${booking.groupSize || 1} ${booking.groupSize > 1 ? 'guests' : 'guest'})<br>
-                    📱 ${booking.phone} | ✉️ ${booking.email}${formatAdditionalCustomerDetails(booking)}<br>
-                    💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)} | 👨 ${booking.therapist || 'N/A'}
+                    <strong>${booking.time} – ${endTime} · ${escapeHtml(booking.treatmentName)}</strong><br>
+                    👤 ${escapeHtml(booking.customerName)}${booking.groupSize > 1 ? ` (${escapeHtml(booking.groupSize)} guests)` : ''}<br>
+                    📱 ${escapeHtml(booking.phone)} | ✉️ ${escapeHtml(booking.email)}${formatAdditionalCustomerDetails(booking)}<br>
+                    ${booking.notes ? `📝 ${escapeHtml(booking.notes)}<br>` : ''}
+                    💰 R${(booking.price * (booking.groupSize || 1)).toFixed(2)} | 👨 ${escapeHtml(booking.therapist || 'N/A')}
                 </div>
-                <button class="btn btn-danger" onclick="deleteBookingConfirm(${booking.id})">Cancel</button>
-            </div>
-        `;
-        container.appendChild(item);
+                <button class="btn btn-danger" onclick="deleteBookingConfirm(${Number(booking.id)})">Cancel</button>
+            `;
+            section.appendChild(item);
+        });
+        container.appendChild(section);
     });
 }
 

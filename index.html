@@ -499,6 +499,41 @@
         }
 
         /* Admin Section */
+        .week-day {
+            border-top: 1px solid #e0d5ca;
+            padding: 12px 0;
+        }
+
+        .week-day h4 {
+            display: flex;
+            justify-content: space-between;
+            font-weight: normal;
+            margin-bottom: 8px;
+        }
+
+        .week-day h4 span {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .week-day.today h4 {
+            color: #8b7355;
+            font-weight: bold;
+        }
+
+        .admin-booking-item {
+            padding: 15px;
+            background: #fafaf8;
+            border-left: 4px solid #8b7355;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: flex-start;
+            overflow-wrap: anywhere;
+        }
+
         .admin-treatment-item {
             padding: 20px;
             background: #fafaf8;
@@ -734,6 +769,17 @@
             <div id="admin-content" style="display: none;">
             <button type="button" class="btn btn-secondary" id="admin-logout" style="margin-bottom: 20px;">Sign Out</button>
 
+            <div class="section">
+                <h3 class="section-title">Weekly Bookings</h3>
+                <p id="admin-week-label" aria-live="polite" style="font-size: 1.1rem; margin-bottom: 10px;"></p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                    <button type="button" class="btn btn-secondary" onclick="changeAdminWeek(-1)">← Previous Week</button>
+                    <button type="button" class="btn btn-secondary" onclick="changeAdminWeek(0)">This Week</button>
+                    <button type="button" class="btn btn-secondary" onclick="changeAdminWeek(1)">Next Week →</button>
+                </div>
+                <div id="admin-bookings"></div>
+            </div>
+
             <!-- Add Treatment -->
             <div class="section">
                 <h3 class="section-title">Add Treatment</h3>
@@ -765,12 +811,6 @@
                     <button type="submit" class="btn btn-primary">Block Slots</button>
                 </form>
                 <div id="blocked-slots-list" style="margin-top: 25px;"></div>
-            </div>
-
-            <!-- All Bookings -->
-            <div class="section">
-                <h3 class="section-title">All Bookings</h3>
-                <div id="admin-bookings" class="bookings-list"></div>
             </div>
 
             <!-- Export Data -->
