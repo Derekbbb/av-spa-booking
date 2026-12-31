@@ -548,7 +548,6 @@ function updateTreatmentSummary() {
     
     summary.innerHTML = html;
 }
-}
 
 function createSummaryElement() {
     const container = document.getElementById('treatments-container');
