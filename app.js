@@ -1081,7 +1081,10 @@ async function staffFetch(url, options = {}) {
         setAdminSignedIn(null);
         throw new Error('Please sign in again.');
     }
-    if (!response.ok) throw new Error('Could not reach the shared bookings.');
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || 'Could not reach the shared bookings.');
+    }
     return response.json();
 }
 
@@ -1101,8 +1104,71 @@ async function refreshAdminView() {
     if (!system.adminToken) return;
     loadAdminBookings();
     loadBlockedSlots();
+    loadRecipients();
 }
 
+function loadRecipients() {
+    const data = system.staffData;
+    const status = document.getElementById('email-status');
+    const list = document.getElementById('recipient-list');
+    document.getElementById('recipient-controls').style.display = data ? '' : 'none';
+    list.replaceChildren();
+
+    if (!data) {
+        status.textContent = 'Email notifications need shared bookings to be set up first.';
+        return;
+    }
+    status.textContent = data.emailReady
+        ? 'Every new booking is emailed to these addresses.'
+        : 'You can add addresses now, but email sending still needs to be set up in Render.';
+
+    data.recipients.forEach(({ id, email }) => {
+        const item = document.createElement('div');
+        item.className = 'admin-booking-item';
+        const address = document.createElement('span');
+        address.textContent = email;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-danger';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => changeRecipients(`/api/admin/recipients/${id}`, { method: 'DELETE' }));
+        item.append(address, remove);
+        list.appendChild(item);
+    });
+}
+
+async function changeRecipients(url, options) {
+    try {
+        await staffFetch(url, options);
+    } catch (error) {
+        alert(error.message);
+        return false;
+    }
+    await refreshAdminView();
+    return true;
+}
+
+document.getElementById('recipient-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('recipient-email');
+    const added = await changeRecipients('/api/admin/recipients', {
+        method: 'POST',
+        body: JSON.stringify({ email: input.value })
+    });
+    if (added) input.value = '';
+});
+
+document.getElementById('test-email').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+        await staffFetch('/api/admin/test-email', { method: 'POST' });
+        alert('✅ Test email sent. Check your inbox and spam folder.');
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        e.target.disabled = false;
+    }
+});
 document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const error = document.getElementById('admin-login-error');

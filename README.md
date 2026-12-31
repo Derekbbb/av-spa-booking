@@ -96,6 +96,9 @@ A professional web-based spa treatment booking system for African Vineyard, feat
    string as `DATABASE_URL`. Without it, each browser only sees its own bookings. Treatments added in
    Admin are still saved per browser.
 
+   **Booking emails:** needs shared bookings. Set `BREVO_API_KEY` (from a free brevo.com account) and
+   `EMAIL_FROM` (a sender verified in Brevo), then add recipients under Admin → Booking Notifications.
+
 2. **Admin Dashboard**
    - Open Admin and sign in with username `Admin` and that password
    - Add treatments to the system

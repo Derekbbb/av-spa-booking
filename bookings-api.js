@@ -3,6 +3,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { Pool } = require('pg');
 const { isAvailable } = require('./availability');
+const { emailReady, sendEmail, sendBookingEmail } = require('./notifications');
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -32,6 +33,7 @@ function prepareDatabase() {
   schema ??= pool.query(`
     CREATE TABLE IF NOT EXISTS spa_bookings (id SERIAL PRIMARY KEY, date TEXT NOT NULL, data JSONB NOT NULL);
     CREATE TABLE IF NOT EXISTS spa_blocks (id SERIAL PRIMARY KEY, date TEXT NOT NULL, data JSONB NOT NULL);
+    CREATE TABLE IF NOT EXISTS spa_recipients (id SERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE);
   `).catch(err => {
     schema = undefined;
     throw err;
@@ -47,6 +49,16 @@ async function read(db, table, date) {
 }
 
 const text = (value, max = 200) => String(value ?? '').trim().slice(0, max);
+
+async function readRecipients() {
+  const { rows } = await pool.query('SELECT id, email FROM spa_recipients ORDER BY id');
+  return rows;
+}
+
+async function notifyStaff(bookings) {
+  const recipients = (await readRecipients()).map(r => r.email);
+  if (recipients.length && emailReady()) await sendBookingEmail(recipients, bookings);
+}
 
 function cleanBooking(input, date, reservation) {
   const booking = {
@@ -121,6 +133,8 @@ router.post('/bookings', needsDatabase, route(async (req, res) => {
     }
     await client.query('COMMIT');
     res.status(201).json({ bookings: saved });
+    // The booking stands even if the email fails
+    notifyStaff(saved).catch(error => console.error('Booking email failed:', error.message));
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     throw error;
@@ -132,7 +146,35 @@ router.post('/bookings', needsDatabase, route(async (req, res) => {
 router.get('/admin/data', requireAdmin, route(async (req, res) => {
   if (!pool) return res.json({ shared: false });
   await prepareDatabase();
-  res.json({ shared: true, bookings: await read(pool, 'spa_bookings'), blocks: await read(pool, 'spa_blocks') });
+  res.json({
+    shared: true,
+    bookings: await read(pool, 'spa_bookings'),
+    blocks: await read(pool, 'spa_blocks'),
+    recipients: await readRecipients(),
+    emailReady: emailReady()
+  });
+}));
+
+router.post('/admin/recipients', requireAdmin, needsDatabase, route(async (req, res) => {
+  const email = text(req.body?.email).toLowerCase();
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+  await pool.query('INSERT INTO spa_recipients (email) VALUES ($1) ON CONFLICT (email) DO NOTHING', [email]);
+  res.status(201).json({ ok: true });
+}));
+
+router.post('/admin/test-email', requireAdmin, needsDatabase, route(async (req, res) => {
+  const recipients = (await readRecipients()).map(r => r.email);
+  if (!emailReady()) return res.status(400).json({ error: 'Email sending is not set up yet.' });
+  if (!recipients.length) return res.status(400).json({ error: 'Add an email address first.' });
+  try {
+    await sendEmail(recipients, 'African Vineyard Spa test email', 'Booking notifications are working.');
+  } catch (error) {
+    console.error('Test email failed:', error.message);
+    return res.status(502).json({ error: 'The email could not be sent. Check the email settings in Render.' });
+  }
+  res.json({ ok: true });
 }));
 
 router.post('/admin/blocks', requireAdmin, needsDatabase, route(async (req, res) => {
@@ -145,7 +187,7 @@ router.post('/admin/blocks', requireAdmin, needsDatabase, route(async (req, res)
   res.status(201).json({ ok: true });
 }));
 
-for (const [path, table] of [['bookings', 'spa_bookings'], ['blocks', 'spa_blocks']]) {
+for (const [path, table] of [['bookings', 'spa_bookings'], ['blocks', 'spa_blocks'], ['recipients', 'spa_recipients']]) {
   router.delete(`/admin/${path}/:id`, requireAdmin, needsDatabase, route(async (req, res) => {
     await pool.query(`DELETE FROM ${table} WHERE id = $1`, [parseInt(req.params.id, 10) || 0]);
     res.json({ ok: true });
