@@ -518,6 +518,7 @@ function handlePerson2Click() {
         console.log('Computed display:', window.getComputedStyle(namesContainer).display);
         
         document.getElementById('person-selector').style.display = 'block';
+        document.getElementById('current-person-select').value = 'person1';
         setSinglePersonFieldsVisible(false);
         
         system.selectedTreatments = [];
@@ -570,28 +571,40 @@ function loadTreatments() {
         description.className = 'treatment-description';
         description.textContent = treatment.description || TREATMENT_DESCRIPTIONS[treatment.id] || 'Treatment details are available from the spa.';
         card.append(name, duration, price, description);
+        card.classList.toggle('selected', system.selectedTreatments.some(t => t.id === treatment.id));
         card.addEventListener('click', () => selectTreatment(treatment, card));
         container.appendChild(card);
     });
 }
 
+function isCouplesTreatment(treatment) {
+    // Treatments cached in localStorage may not have a category
+    const category = treatment.category || DEFAULT_TREATMENTS.find(t => t.id === treatment.id)?.category;
+    return category === 'Couples';
+}
+
 function selectTreatment(treatment, card) {
     // Toggle selection (multi-select)
-    if (card.classList.contains('selected')) {
-        card.classList.remove('selected');
-        system.selectedTreatments = system.selectedTreatments.filter(t => t.id !== treatment.id);
-    } else {
-        card.classList.add('selected');
-        system.selectedTreatments.push(treatment);
-    }
-    
-    // Update person-specific treatments
+    const selected = !system.selectedTreatments.some(t => t.id === treatment.id);
+    const toggle = list => {
+        const others = list.filter(t => t.id !== treatment.id);
+        return selected ? [...others, treatment] : others;
+    };
+    card.classList.toggle('selected', selected);
+
     if (system.numberOfPeople === 2) {
-        if (system.currentPersonSelecting === 'person1') {
-            system.person1Treatments = system.selectedTreatments;
-        } else {
-            system.person2Treatments = system.selectedTreatments;
+        // Couples treatments are always selected (and removed) for both people
+        const shared = isCouplesTreatment(treatment);
+        const isPerson1 = system.currentPersonSelecting === 'person1';
+        if (shared || isPerson1) {
+            system.person1Treatments = toggle(system.person1Treatments);
         }
+        if (shared || !isPerson1) {
+            system.person2Treatments = toggle(system.person2Treatments);
+        }
+        system.selectedTreatments = isPerson1 ? system.person1Treatments : system.person2Treatments;
+    } else {
+        system.selectedTreatments = toggle(system.selectedTreatments);
     }
     
     // Keep selectedTreatment for backward compatibility (use first selected)
@@ -632,6 +645,7 @@ function updateTreatmentSummary() {
             <div style="font-weight: bold; color: #2d2d2d;">${t.name}</div>
             <div style="color: #666; font-size: 0.9rem;">⏱️ ${t.duration} mins</div>
             <div style="color: #8b7355; font-weight: bold;">R${t.price.toFixed(2)}</div>
+            ${system.numberOfPeople === 2 && isCouplesTreatment(t) ? '<div style="color: #666; font-size: 0.9rem;">Couples treatment: selected for both guests (price per person)</div>' : ''}
         </div>`;
     });
     
@@ -690,8 +704,8 @@ function loadTimeSlots() {
     container.innerHTML = '';
 
     slots.forEach(time => {
-        const isBooked = system.isSlotBooked(system.selectedDate, time, system.selectedTreatment.duration);
-        const isBlocked = system.isSlotBlocked(system.selectedDate, time, system.selectedTreatment.duration);
+        const isBooked = system.isSlotBooked(system.selectedDate, time, maxDuration);
+        const isBlocked = system.isSlotBlocked(system.selectedDate, time, maxDuration);
         
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -815,136 +829,33 @@ function initializeBookingForm() {
                 bookings.push(booking);
             });
         } else {
-            // Two people booking
-            const person1Name = person1Details.name;
-            const person2Name = person2Details.name;
+            // Two people booking: one booking per guest per treatment
+            [
+                { guest: person1Details, partner: person2Details, treatments: system.person1Treatments },
+                { guest: person2Details, partner: person1Details, treatments: system.person2Treatments }
+            ].forEach(({ guest, partner, treatments }) => {
+                // Couples treatments go first so both guests start them at the same time
+                const ordered = [...treatments].sort((a, b) => isCouplesTreatment(b) - isCouplesTreatment(a));
+                let treatmentStartMinutes = system.timeToMinutes(system.selectedTime);
 
-            // Check if both people have Couples Massage
-            const p1HasCouples = system.person1Treatments.some(t => t.name === 'Couples Massage');
-            const p2HasCouples = system.person2Treatments.some(t => t.name === 'Couples Massage');
-
-            if (p1HasCouples && p2HasCouples) {
-                // If both select couples massage, they book together
-                const couplesTreatment = system.person1Treatments.find(t => t.name === 'Couples Massage');
-                
-                const booking = system.addBooking(
-                    couplesTreatment,
-                    system.selectedDate,
-                    system.selectedTime,
-                    `${person1Name} & ${person2Name}`,
-                    email,
-                    phone,
-                    notes + ` [Couples Massage - ${person1Name} & ${person2Name}]`,
-                    1,
-                    [person2Details]
-                );
-                bookings.push(booking);
-
-                // Add other treatments for person 1
-                system.person1Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
-                    const couplesDuration = couplesTreatment.duration;
-                    let timeOffset = couplesDuration;
-                    for (let i = 0; i < index; i++) {
-                        timeOffset += system.person1Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
-                    }
-                    
-                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
+                ordered.forEach(treatment => {
                     const hours = Math.floor(treatmentStartMinutes / 60);
                     const mins = treatmentStartMinutes % 60;
                     const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                    
-                    const booking = system.addBooking(
-                        treatment,
-                        system.selectedDate,
-                        treatmentTime,
-                        person1Name,
-                        person1Details.email,
-                        person1Details.phone,
-                        notes,
-                        1
-                    );
-                    bookings.push(booking);
-                });
+                    treatmentStartMinutes += treatment.duration;
 
-                // Add other treatments for person 2
-                system.person2Treatments.filter(t => t.name !== 'Couples Massage').forEach((treatment, index) => {
-                    const couplesDuration = couplesTreatment.duration;
-                    let timeOffset = couplesDuration;
-                    for (let i = 0; i < index; i++) {
-                        timeOffset += system.person2Treatments.filter(t => t.name !== 'Couples Massage')[i].duration;
-                    }
-                    
-                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                    const hours = Math.floor(treatmentStartMinutes / 60);
-                    const mins = treatmentStartMinutes % 60;
-                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                    
-                    const booking = system.addBooking(
+                    bookings.push(system.addBooking(
                         treatment,
                         system.selectedDate,
                         treatmentTime,
-                        person2Name,
-                        person2Details.email,
-                        person2Details.phone,
-                        notes,
+                        guest.name,
+                        guest.email,
+                        guest.phone,
+                        isCouplesTreatment(treatment) ? `${notes} [Couples treatment with ${partner.name}]` : notes,
                         1
-                    );
-                    bookings.push(booking);
+                    ));
                 });
-            } else {
-                // Different treatments - book separately
-                system.person1Treatments.forEach((treatment, index) => {
-                    let timeOffset = 0;
-                    for (let i = 0; i < index; i++) {
-                        timeOffset += system.person1Treatments[i].duration;
-                    }
-                    
-                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                    const hours = Math.floor(treatmentStartMinutes / 60);
-                    const mins = treatmentStartMinutes % 60;
-                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                    
-                    const booking = system.addBooking(
-                        treatment,
-                        system.selectedDate,
-                        treatmentTime,
-                        person1Name,
-                        person1Details.email,
-                        person1Details.phone,
-                        notes,
-                        1
-                    );
-                    bookings.push(booking);
-                });
-
-                system.person2Treatments.forEach((treatment, index) => {
-                    let timeOffset = 0;
-                    for (let i = 0; i < index; i++) {
-                        timeOffset += system.person2Treatments[i].duration;
-                    }
-                    
-                    const baseTimeMinutes = system.timeToMinutes(system.selectedTime);
-                    const treatmentStartMinutes = baseTimeMinutes + timeOffset;
-                    const hours = Math.floor(treatmentStartMinutes / 60);
-                    const mins = treatmentStartMinutes % 60;
-                    const treatmentTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-                    
-                    const booking = system.addBooking(
-                        treatment,
-                        system.selectedDate,
-                        treatmentTime,
-                        person2Name,
-                        person2Details.email,
-                        person2Details.phone,
-                        notes,
-                        1
-                    );
-                    bookings.push(booking);
-                });
-            }
+            });
         }
 
         showConfirmationMultiple(bookings);
