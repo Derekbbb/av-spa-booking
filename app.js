@@ -543,6 +543,7 @@ function updatePersonDropdownLabels() {
     const options = document.getElementById('current-person-select').options;
     if (options && options[0]) options[0].text = person1Name;
     if (options && options[1]) options[1].text = person2Name;
+    updateBookingTotal();
 }
 
 // ===== BOOKING PAGE =====
@@ -592,6 +593,10 @@ function selectTreatment(treatment, card) {
     };
     card.classList.toggle('selected', selected);
 
+    if (system.numberOfPeople === 1 && selected && isCouplesTreatment(treatment)) {
+        switchToCouplesBooking();
+    }
+
     if (system.numberOfPeople === 2) {
         // Couples treatments are always selected (and removed) for both people
         const shared = isCouplesTreatment(treatment);
@@ -614,7 +619,55 @@ function selectTreatment(treatment, card) {
     loadTimeSlots();
 }
 
+// A couples treatment is for two, so keep what was entered and move to two-person mode
+function switchToCouplesBooking() {
+    const treatments = system.selectedTreatments;
+    ['name', 'email', 'phone'].forEach(field => {
+        document.getElementById(`person1-${field}`).value = document.getElementById(`customer-${field}`).value;
+    });
+    handlePerson2Click();
+    system.person1Treatments = [...treatments];
+    system.person2Treatments = treatments.filter(isCouplesTreatment);
+    system.selectedTreatments = system.person1Treatments;
+    updatePersonDropdownLabels();
+    loadTreatments();
+}
+
+function updateBookingTotal() {
+    const summary = document.getElementById('booking-total-summary');
+    const couple = system.numberOfPeople === 2;
+    const guests = couple ? [system.person1Treatments, system.person2Treatments] : [system.selectedTreatments];
+    const all = guests.flat();
+
+    summary.style.display = all.length === 0 ? 'none' : 'block';
+    summary.replaceChildren();
+    if (all.length === 0) return;
+
+    const addLine = (text, bold) => {
+        const line = document.createElement('div');
+        line.textContent = text;
+        line.style.marginTop = '6px';
+        if (bold) line.style.fontWeight = 'bold';
+        summary.appendChild(line);
+    };
+    const price = amount => `R${amount.toFixed(2)}`;
+
+    addLine('Booking Summary', true);
+    // Couples treatments are listed once at double the price
+    all.filter((t, i) => couple && isCouplesTreatment(t) && all.findIndex(o => o.id === t.id) === i)
+        .forEach(t => addLine(`${t.name} (couples): ${price(t.price)} × 2 = ${price(t.price * 2)}`));
+    guests.forEach((treatments, i) => {
+        const guestName = couple
+            ? document.getElementById(`person${i + 1}-name`).value.trim() || `Person ${i + 1}`
+            : '';
+        treatments.filter(t => !couple || !isCouplesTreatment(t))
+            .forEach(t => addLine(`${guestName ? `${guestName}: ` : ''}${t.name}: ${price(t.price)}`));
+    });
+    addLine(`Total: ${price(all.reduce((sum, t) => sum + t.price, 0))}`, true);
+}
+
 function updateTreatmentSummary() {
+    updateBookingTotal();
     const summary = document.getElementById('selected-treatments-summary') || createSummaryElement();
     
     if (system.selectedTreatments.length === 0) {
@@ -882,6 +935,7 @@ function initializeBookingForm() {
         setSinglePersonFieldsVisible(true);
         
         loadTreatments();
+        updateTreatmentSummary();
         loadTimeSlots();
         loadBookings();
     });
