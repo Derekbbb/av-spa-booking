@@ -1360,10 +1360,44 @@ function loadAdminBookings() {
     renderCalendar(container, days);
 }
 
-const HOUR_HEIGHT = 64;
+const HOUR_HEIGHT = 96;
 
 const toClock = minutes =>
     `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+const unique = values => [...new Set(values.filter(Boolean))];
+
+// One booking request is saved as an entry per person and treatment; its guestKey is "<request>-<person>"
+function toReservations(bookings) {
+    const groups = new Map();
+    bookings.forEach(booking => {
+        const key = booking.guestKey
+            ? `${booking.date}|${booking.guestKey.slice(0, booking.guestKey.lastIndexOf('-'))}`
+            : `id-${booking.id}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(booking);
+    });
+
+    return [...groups.values()].map(entries => {
+        // Person 1, who made the booking, sorts first
+        entries.sort((a, b) => String(a.guestKey).localeCompare(String(b.guestKey)) || a.time.localeCompare(b.time));
+        const byGuest = new Map();
+        entries.forEach(b => {
+            if (!byGuest.has(b.guestKey)) byGuest.set(b.guestKey, []);
+            byGuest.get(b.guestKey).push(b);
+        });
+        const guests = [...byGuest.values()];
+        return {
+            entries,
+            guests,
+            first: entries[0],
+            people: guests.reduce((sum, list) => sum + (Number(list[0].groupSize) || 1), 0),
+            start: Math.min(...entries.map(b => system.timeToMinutes(b.time))),
+            end: Math.max(...entries.map(b => system.timeToMinutes(b.time) + Number(b.duration))),
+            total: entries.reduce((sum, b) => sum + b.price * (b.groupSize || 1), 0)
+        };
+    });
+}
 
 // Bookings that overlap share the day's width, side by side
 function layoutDay(events) {
@@ -1394,14 +1428,12 @@ function renderCalendar(container, days) {
     // Keep the scroll position when the same week is redrawn
     const previous = container.querySelector('.calendar-scroll');
     const scrolled = container.dataset.week === keys[0] && previous?.scrollLeft ? previous.scrollLeft : undefined;
-    const withTimes = (item, start, end) => ({ item, start: system.timeToMinutes(start), end });
-    const bookings = system.staffBookings().filter(b => keys.includes(b.date)).map(b =>
-        withTimes(b, b.time, system.timeToMinutes(b.time) + Number(b.duration)));
+    const reservations = toReservations(system.staffBookings().filter(b => keys.includes(b.date)));
     const blocks = system.staffBlocks().filter(b => keys.includes(b.date)).map(b =>
-        withTimes(b, b.startTime, system.timeToMinutes(b.endTime)));
+        ({ item: b, start: system.timeToMinutes(b.startTime), end: system.timeToMinutes(b.endTime) }));
 
     // Opening hours, stretched if anything falls outside them
-    const all = [...bookings, ...blocks];
+    const all = [...reservations, ...blocks];
     const firstHour = Math.min(8, ...all.map(e => Math.floor(e.start / 60)));
     const lastHour = Math.max(20, ...all.map(e => Math.ceil(e.end / 60)));
     const y = minutes => (minutes - firstHour * 60) * HOUR_HEIGHT / 60;
@@ -1449,19 +1481,26 @@ function renderCalendar(container, days) {
             column.appendChild(place(element('calendar-block', item.reason || 'Blocked'), start, end));
         });
 
-        layoutDay(bookings.filter(e => e.item.date === keys[i])).forEach(({ item, start, end, lane, lanes }) => {
+        layoutDay(reservations.filter(r => r.first.date === keys[i])).forEach(reservation => {
+            const { start, end, lane, lanes, first, people } = reservation;
             const event = place(document.createElement('button'), start, end);
             event.type = 'button';
             event.className = 'calendar-event';
             event.style.left = `${lane * 100 / lanes}%`;
             event.style.width = `${100 / lanes}%`;
-            event.title = `${toClock(start)} – ${toClock(end)} ${item.customerName}, ${item.treatmentName}`;
             const name = document.createElement('strong');
-            name.textContent = `${toClock(start)} ${item.customerName}`;
-            const treatment = document.createElement('span');
-            treatment.textContent = item.treatmentName;
-            event.append(name, treatment);
-            event.addEventListener('click', () => showBookingDetails(item));
+            name.textContent = `${toClock(start)} ${first.customerName}`;
+            const count = document.createElement('em');
+            count.textContent = `${people} ${people === 1 ? 'person' : 'people'}`;
+            const treatments = unique(reservation.entries.map(b => b.treatmentName)).map(treatment => {
+                const line = document.createElement('span');
+                line.textContent = treatment;
+                return line;
+            });
+            event.title = [`${toClock(start)} – ${toClock(end)} ${first.customerName}`, count.textContent,
+                ...treatments.map(line => line.textContent)].join('\n');
+            event.append(name, count, ...treatments);
+            event.addEventListener('click', () => showBookingDetails(reservation));
             column.appendChild(event);
         });
 
@@ -1478,7 +1517,7 @@ function renderCalendar(container, days) {
     const scroll = element('calendar-scroll');
     scroll.appendChild(calendar);
     const summary = element('calendar-summary',
-        bookings.length ? 'Click a booking to see its details.' : 'No bookings this week.');
+        reservations.length ? 'Click a booking to see its details.' : 'No bookings this week.');
     container.replaceChildren(summary, scroll);
 
     // Narrow screens can't fit the whole week, so start at today
@@ -1491,27 +1530,36 @@ function renderCalendar(container, days) {
     container.dataset.week = keys[0];
 }
 
-function showBookingDetails(booking) {
-    const start = system.timeToMinutes(booking.time);
-    const date = new Date(`${booking.date}T00:00:00`)
+function showBookingDetails(reservation) {
+    const { guests, people, first } = reservation;
+    const date = new Date(`${first.date}T00:00:00`)
         .toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const rows = [
-        ['When', `${escapeHtml(date)}<br>${escapeHtml(booking.time)} – ${toClock(start + Number(booking.duration))}`],
-        ['Treatment', `${escapeHtml(booking.treatmentName)} (${Number(booking.duration)} mins)`],
-        ['Guest', `${escapeHtml(booking.customerName)}${booking.groupSize > 1 ? ` (${escapeHtml(booking.groupSize)} guests)` : ''}`],
-        ['Phone', `<a href="tel:${escapeHtml(booking.phone)}">${escapeHtml(booking.phone)}</a>`],
-        ['Email', `<a href="mailto:${escapeHtml(booking.email)}">${escapeHtml(booking.email)}</a>`],
-        ['Other guests', formatAdditionalCustomerDetails(booking).replace(/^\s*<br>/, '')],
-        ['Notes', escapeHtml(booking.notes || '')],
-        ['Therapist', escapeHtml(booking.therapist || 'N/A')],
-        ['Price', `R${(booking.price * (booking.groupSize || 1)).toFixed(2)}`]
-    ];
-    document.getElementById('booking-details').innerHTML = rows
-        .filter(([, value]) => value.trim())
-        .map(([label, value]) => `<p class="confirmation-detail"><strong>${label}:</strong> ${value}</p>`)
-        .join('');
+    const row = (label, value) => `<p class="confirmation-detail"><strong>${label}:</strong> ${value}</p>`;
+    const guestSections = guests.map((treatments, i) => {
+        const guest = treatments[0];
+        const count = guest.groupSize > 1 ? ` (${escapeHtml(guest.groupSize)} guests)` : '';
+        const list = treatments.map(b => `${escapeHtml(b.time)} – ${toClock(system.timeToMinutes(b.time) + Number(b.duration))} ` +
+            `${escapeHtml(b.treatmentName)} · R${(b.price * (b.groupSize || 1)).toFixed(2)}`).join('<br>');
+        return `<p class="confirmation-detail"><strong>${guests.length > 1 ? `Person ${i + 1}: ` : ''}${escapeHtml(guest.customerName)}${count}</strong><br>
+            📱 <a href="tel:${escapeHtml(guest.phone)}">${escapeHtml(guest.phone)}</a><br>
+            ✉️ <a href="mailto:${escapeHtml(guest.email)}">${escapeHtml(guest.email)}</a>${formatAdditionalCustomerDetails(guest)}<br>
+            ${list}</p>`;
+    });
+    // Each entry carries the same request plus its own automatic [..] tag
+    const notes = unique(reservation.entries.map(b =>
+        (b.notes || '').replace(/\s*\[(Couples treatment with [^\]]*|Treatment \d+ of \d+)\]/g, '').trim()));
+    const therapists = unique(reservation.entries.map(b => b.therapist));
+
+    document.getElementById('booking-details').innerHTML = [
+        row('When', `${escapeHtml(date)}<br>${toClock(reservation.start)} – ${toClock(reservation.end)}`),
+        row('People', people),
+        ...guestSections,
+        notes.length ? row('Notes', escapeHtml(notes.join('; '))) : '',
+        row('Therapist', escapeHtml(therapists.join(', ') || 'N/A')),
+        row('Total', `R${reservation.total.toFixed(2)}`)
+    ].join('');
     document.getElementById('booking-cancel').onclick = async () => {
-        if (await deleteBookingConfirm(Number(booking.id))) closeBookingDetails();
+        if (await deleteBookingConfirm(reservation.entries.map(b => Number(b.id)))) closeBookingDetails();
     };
     document.getElementById('booking-modal').classList.add('show');
 }
@@ -1527,18 +1575,20 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeBookingDetails();
 });
 
-async function deleteBookingConfirm(id) {
-    if (confirm('Cancel this booking?')) {
+async function deleteBookingConfirm(ids) {
+    if (confirm('Cancel this whole booking, including all its people and treatments?')) {
         try {
             if (system.staffData) {
-                await staffFetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+                for (const id of ids) {
+                    await staffFetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+                }
                 await refreshStaffData();
             }
         } catch (error) {
             alert(error.message);
             return;
         }
-        system.deleteBooking(id);
+        ids.forEach(id => system.deleteBooking(id));
         loadAdminBookings();
         loadBookings();
         loadTimeSlots();
