@@ -11,7 +11,7 @@ A professional web-based spa treatment booking system for African Vineyard, feat
 - **Automatic Slot Validation**: 
   - 1-hour slot intervals (08:00-20:00, Sundays 08:00-13:00)
   - Prevents double-booking
-  - Automatic 15-minute buffer between different customers
+  - One booking at a time (two people only if booked together), with a 15-minute buffer between bookings
 
 ### Admin Features
 - **Manage Treatments**: Add, edit, and delete spa treatments with details
@@ -198,7 +198,7 @@ A professional web-based spa treatment booking system for African Vineyard, feat
 The system ensures:
 - No overlapping bookings
 - 1-hour time slots
-- 15-minute buffer between bookings from different customers
+- One booking at a time, with a 15-minute buffer between bookings; no gap between treatments in the same booking
 - Same customer can book back-to-back without gap
 - Sunday closing at 13:00
 - Weekday closing at 20:00

@@ -682,7 +682,7 @@ function loadTimeSlots() {
 
         const hours = Availability.openingHours(date);
         const slots = [];
-        for (let minutes = system.timeToMinutes(hours.start); minutes < system.timeToMinutes(hours.end); minutes += 60) {
+        for (let minutes = system.timeToMinutes(hours.start); minutes < system.timeToMinutes(hours.end); minutes += 15) {
             const time = system.minutesToTime(minutes);
             if (Availability.isAvailable(date, planTreatments(time), day.busy, day.blocks)) {
                 slots.push(time);

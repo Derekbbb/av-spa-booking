@@ -30,21 +30,23 @@
         return [...visits.values()];
     }
 
-    // All arguments must be for the same date
+    // All arguments must be for the same date; `requested` is one new booking, `booked` are other people's
     function isAvailable(date, requested, booked, blocks) {
         const hours = openingHours(date);
         const wanted = toVisits(requested);
-        const visits = [...toVisits(booked), ...wanted];
-        const covers = (visit, minute) => visit.start <= minute && minute < visit.end + BUFFER;
+        const covers = (visit, minute) => visit.start <= minute && minute < visit.end;
 
+        // One booking at a time, with a gap before and after it
+        const taken = toVisits(booked).some(b => wanted.some(v =>
+            v.start < b.end + BUFFER && b.start < v.end + BUFFER));
         const open = wanted.every(v => v.start >= toMinutes(hours.start) && v.end <= toMinutes(hours.end));
         const blocked = wanted.some(v => blocks.some(b =>
             v.start < toMinutes(b.endTime) && v.end > toMinutes(b.startTime)));
         // The busiest moment is always at the start of some visit
-        const full = visits.some(({ start }) => wanted.some(v => covers(v, start)) &&
-            visits.filter(v => covers(v, start)).reduce((sum, v) => sum + v.guests, 0) > CAPACITY);
+        const full = wanted.some(({ start }) =>
+            wanted.filter(v => covers(v, start)).reduce((sum, v) => sum + v.guests, 0) > CAPACITY);
 
-        return open && !blocked && !full;
+        return open && !taken && !blocked && !full;
     }
 
     Object.assign(exports, { isAvailable, openingHours });
